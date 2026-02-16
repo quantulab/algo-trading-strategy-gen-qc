@@ -167,11 +167,11 @@ class EMACrossoverSignalGenerator(SignalGenerator):
 
     def generate_signal(self, symbol: Symbol, data: 'SymbolData') -> TradeSignal:
         """Generate signal based on EMA crossover with confirmations."""
-        if not self.is_ready(data):
+        if not self.IsReady(data):
             return TradeSignal(symbol=symbol, direction=SignalDirection.FLAT)
 
         # Trend filter - only trade trending markets
-        adx = data.adx.current.value
+        adx = data.adx.Current.Value
         if adx < self.config.adx_threshold:
             return TradeSignal(
                 symbol=symbol,
@@ -181,8 +181,8 @@ class EMACrossoverSignalGenerator(SignalGenerator):
             )
 
         # EMA values
-        fast_ema = data.fast_ema.current.value
-        slow_ema = data.slow_ema.current.value
+        fast_ema = data.fast_ema.Current.Value
+        slow_ema = data.slow_ema.Current.Value
         prev_fast = data.fast_ema_prev
         prev_slow = data.slow_ema_prev
 
@@ -191,7 +191,7 @@ class EMACrossoverSignalGenerator(SignalGenerator):
         bearish_cross = prev_fast >= prev_slow and fast_ema < slow_ema
 
         # RSI confirmation
-        rsi = data.rsi.current.value
+        rsi = data.rsi.Current.Value
         price = data.current_price
 
         indicators = {
@@ -241,7 +241,7 @@ class EMACrossoverSignalGenerator(SignalGenerator):
         return (adx_score * 0.6 + rsi_score * 0.4)
 
     def is_ready(self, data: 'SymbolData') -> bool:
-        return data.is_ready
+        return data.IsReady
 
 
 class ATRBasedRiskManager(RiskManager):
@@ -332,7 +332,7 @@ class MultiConditionExitManager(ExitManager):
         return current_price >= position.trailing_stop
 
     def _check_take_profit(self, position: Position, current_price: float, data: 'SymbolData') -> bool:
-        atr = data.atr.current.value
+        atr = data.atr.Current.Value
         take_profit_distance = atr * self.config.take_profit_atr_mult
 
         if position.is_long:
@@ -344,8 +344,8 @@ class MultiConditionExitManager(ExitManager):
         return days_held >= self.config.max_holding_days
 
     def _check_signal_reversal(self, position: Position, data: 'SymbolData') -> bool:
-        fast_ema = data.fast_ema.current.value
-        slow_ema = data.slow_ema.current.value
+        fast_ema = data.fast_ema.Current.Value
+        slow_ema = data.slow_ema.Current.Value
 
         if position.is_long:
             return fast_ema < slow_ema * 0.99
@@ -367,9 +367,9 @@ class SymbolData:
         algorithm: QCAlgorithm,
         symbol: Symbol,
         config: StrategyConfig,
-        resolution: Resolution = Resolution.HOUR
+        resolution: Resolution = Resolution.Hour
     ):
-        self.symbol = symbol
+        self.Symbol = symbol
         self.algorithm = algorithm
         self.config = config
         self._current_price = 0.0
@@ -670,16 +670,16 @@ class ComprehensiveStrategyTemplate(QCAlgorithm):
         # ============================================================
         # 4. UNIVERSE SELECTION
         # ============================================================
-        self.symbols = ["SPY", "QQQ", "IWM", "EFA", "EEM",
+        self.Symbols = ["SPY", "QQQ", "IWM", "EFA", "EEM",
                        "TLT", "GLD", "USO", "XLF", "XLK"]
 
-        self.symbol_data: Dict[Symbol, SymbolData] = {}
+        self.Symbol_data: Dict[Symbol, SymbolData] = {}
 
-        for ticker in self.symbols:
+        for ticker in self.Symbols:
             security = self.AddEquity(ticker, Resolution.Hour)
             security.SetDataNormalizationMode(DataNormalizationMode.Adjusted)
 
-            self.symbol_data[security.Symbol] = SymbolData(
+            self.Symbol_data[security.Symbol] = SymbolData(
                 self, security.Symbol, self.config, Resolution.Hour
             )
 
@@ -723,7 +723,7 @@ class ComprehensiveStrategyTemplate(QCAlgorithm):
             return
 
         # Update symbol data
-        for symbol, sym_data in self.symbol_data.items():
+        for symbol, sym_data in self.Symbol_data.items():
             if data.ContainsKey(symbol):
                 bar = data[symbol]
                 sym_data.update(bar.Price, bar.Volume)
@@ -741,7 +741,7 @@ class ComprehensiveStrategyTemplate(QCAlgorithm):
             return
 
         # Update trailing stops
-        self.position_manager.update_trailing_stops(self.symbol_data)
+        self.position_manager.update_trailing_stops(self.Symbol_data)
 
     # ================================================================
     # ENTRY LOGIC
@@ -753,13 +753,13 @@ class ComprehensiveStrategyTemplate(QCAlgorithm):
 
         current_heat = self.position_manager.get_total_risk()
 
-        for symbol, sym_data in self.symbol_data.items():
+        for symbol, sym_data in self.Symbol_data.items():
             # Skip if already in position
             if self.position_manager.has_position(symbol):
                 continue
 
             # Skip if indicators not ready
-            if not self.signal_generator.is_ready(sym_data):
+            if not self.signal_generator.IsReady(sym_data):
                 continue
 
             # Check portfolio heat
@@ -821,7 +821,7 @@ class ComprehensiveStrategyTemplate(QCAlgorithm):
             if position is None:
                 continue
 
-            sym_data = self.symbol_data.get(symbol)
+            sym_data = self.Symbol_data.get(symbol)
             if sym_data is None:
                 continue
 
@@ -844,7 +844,7 @@ class ComprehensiveStrategyTemplate(QCAlgorithm):
             direction=position.direction,
             entry_price=position.entry_price,
             exit_price=current_price,
-            quantity=position.quantity,
+            quantity=position.Quantity,
             reason=reason
         )
 
@@ -890,7 +890,7 @@ class ComprehensiveStrategyTemplate(QCAlgorithm):
                 pnl_pct = (current_price - position.entry_price) / position.entry_price
             else:
                 pnl_pct = (position.entry_price - current_price) / position.entry_price
-            self.Log(f"  {symbol}: {position.quantity} shares | Unrealized: {pnl_pct:.2%}")
+            self.Log(f"  {symbol}: {position.Quantity} shares | Unrealized: {pnl_pct:.2%}")
 
         self.Log("=" * 50)
 

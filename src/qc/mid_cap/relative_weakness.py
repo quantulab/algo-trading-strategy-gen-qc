@@ -37,11 +37,11 @@ class MidCapRelativeWeaknessStrategy(QCAlgorithm):
         self.max_sector_short = 0.15  # 15% max per sector
 
         # Benchmark
-        self.benchmark = self.AddEquity("SPY", Resolution.DAILY).symbol
+        self.benchmark = self.AddEquity("SPY", Resolution.Daily).Symbol
 
         # Universe
-        self.UniverseSettings.resolution = Resolution.DAILY
-        self.AddUniverse(self.coarse_selection, self.fine_selection)
+        self.UniverseSettings.Resolution = Resolution.Daily
+        self.AddUniverse(self.CoarseSelection, self.FineSelection)
 
         # Tracking
         self.relative_series = {}
@@ -49,51 +49,51 @@ class MidCapRelativeWeaknessStrategy(QCAlgorithm):
         self.positions = {}
 
         # Schedule weekly signal check
-        self.Schedule.on(
-            self.DateRules.every(DayOfWeek.MONDAY),
-            self.TimeRules.after_market_open("SPY", 60),
+        self.Schedule.On(
+            self.DateRules.Every(DayOfWeek.MONDAY),
+            self.TimeRules.AfterMarketOpen("SPY", 60),
             self.check_signals
         )
 
-    def coarse_selection(self, coarse):
+    def CoarseSelection(self, coarse):
         """Coarse filter for mid-caps."""
         selected = [x for x in coarse
-                   if x.has_fundamental_data
-                   and x.price > 10
-                   and x.dollar_volume > 2000000]
+                   if x.HasFundamentalData
+                   and x.Price > 10
+                   and x.DollarVolume > 2000000]
 
-        return [x.symbol for x in sorted(selected,
-                key=lambda x: x.dollar_volume, reverse=True)[:200]]
+        return [x.Symbol for x in sorted(selected,
+                key=lambda x: x.DollarVolume, reverse=True)[:200]]
 
-    def fine_selection(self, fine):
+    def FineSelection(self, fine):
         """Fine filter for mid-cap range."""
         # Mid-cap: $300M - $10B
         mid_caps = [x for x in fine
-                   if x.market_cap > 300e6 and x.market_cap < 10e9]
+                   if x.MarketCap > 300e6 and x.MarketCap < 10e9]
 
-        return [x.symbol for x in mid_caps]
+        return [x.Symbol for x in mid_caps]
 
     def check_signals(self):
         """Check for relative weakness signals."""
         if self.IsWarmingUp:
             return
 
-        for symbol in self.ActiveSecurities.keys:
+        for symbol in self.ActiveSecurities.Keys:
             if symbol == self.benchmark:
                 continue
 
             self.calculate_relative_series(symbol)
             self.calculate_regime(symbol)
 
-            if self.Portfolio[symbol].invested:
+            if self.Portfolio[symbol].Invested:
                 self.check_exit(symbol)
             else:
                 self.check_entry(symbol)
 
     def calculate_relative_series(self, symbol):
         """Calculate relative performance vs benchmark."""
-        stock_history = self.History(symbol, self.relative_lookback, Resolution.DAILY)
-        bench_history = self.History(self.benchmark, self.relative_lookback, Resolution.DAILY)
+        stock_history = self.History(symbol, self.relative_lookback, Resolution.Daily)
+        bench_history = self.History(self.benchmark, self.relative_lookback, Resolution.Daily)
 
         if stock_history.empty or bench_history.empty:
             return
@@ -119,7 +119,7 @@ class MidCapRelativeWeaknessStrategy(QCAlgorithm):
 
     def calculate_regime(self, symbol):
         """Calculate regime using floor/ceiling method."""
-        history = self.History(symbol, 63, Resolution.DAILY)
+        history = self.History(symbol, 63, Resolution.Daily)
         if history.empty or len(history) < 21:
             return
 
@@ -170,12 +170,12 @@ class MidCapRelativeWeaknessStrategy(QCAlgorithm):
         price = self.Securities[symbol].price
 
         # Position sizing (equal risk)
-        risk_amount = self.Portfolio.total_portfolio_value * 0.02
+        risk_amount = self.Portfolio.TotalPortfolioValue * 0.02
         stop_distance = price * self.max_loss_pct
         shares = int(risk_amount / stop_distance)
 
         # Cap at 5% of portfolio
-        max_shares = int(self.Portfolio.total_portfolio_value * 0.05 / price)
+        max_shares = int(self.Portfolio.TotalPortfolioValue * 0.05 / price)
         shares = min(shares, max_shares)
 
         if shares <= 0:

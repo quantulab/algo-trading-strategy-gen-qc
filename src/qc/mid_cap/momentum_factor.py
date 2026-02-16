@@ -37,57 +37,57 @@ class MidCapMomentumFactorStrategy(QCAlgorithm):
         self.volatility_lookback = 60
 
         # Universe
-        self.UniverseSettings.resolution = Resolution.DAILY
-        self.AddUniverse(self.coarse_selection, self.fine_selection)
+        self.UniverseSettings.Resolution = Resolution.Daily
+        self.AddUniverse(self.CoarseSelection, self.FineSelection)
 
         # Tracking
         self.momentum_scores = {}
         self.selected_stocks = []
 
         # Schedule weekly rebalance
-        self.Schedule.on(
-            self.DateRules.every(DayOfWeek.MONDAY),
-            self.TimeRules.after_market_open("SPY", 60),
+        self.Schedule.On(
+            self.DateRules.Every(DayOfWeek.MONDAY),
+            self.TimeRules.AfterMarketOpen("SPY", 60),
             self.rebalance
         )
 
         # Warmup
-        self.SetWarmUp(self.momentum_lookback + 10, Resolution.DAILY)
+        self.SetWarmUp(self.momentum_lookback + 10, Resolution.Daily)
 
-    def coarse_selection(self, coarse):
+    def CoarseSelection(self, coarse):
         """Coarse filter."""
         selected = [x for x in coarse
-                   if x.has_fundamental_data
-                   and x.price > 5
-                   and x.dollar_volume > 1000000]
+                   if x.HasFundamentalData
+                   and x.Price > 5
+                   and x.DollarVolume > 1000000]
 
-        return [x.symbol for x in sorted(selected,
-                key=lambda x: x.dollar_volume, reverse=True)[:500]]
+        return [x.Symbol for x in sorted(selected,
+                key=lambda x: x.DollarVolume, reverse=True)[:500]]
 
-    def fine_selection(self, fine):
+    def FineSelection(self, fine):
         """Fine selection with momentum ranking."""
         if self.IsWarmingUp:
             return []
 
         # Mid-cap filter
         mid_caps = [x for x in fine
-                   if x.market_cap > 300e6 and x.market_cap < 10e9]
+                   if x.MarketCap > 300e6 and x.MarketCap < 10e9]
 
         if len(mid_caps) < self.num_stocks:
-            return [x.symbol for x in mid_caps]
+            return [x.Symbol for x in mid_caps]
 
         # Calculate momentum scores
         self.calculate_momentum(mid_caps)
 
         # Sort by momentum
         sorted_stocks = sorted(mid_caps,
-                              key=lambda x: self.momentum_scores.get(x.symbol, -999),
+                              key=lambda x: self.momentum_scores.get(x.Symbol, -999),
                               reverse=True)
 
         # Apply sector constraints
         selected = self.apply_sector_limits(sorted_stocks)
 
-        self.selected_stocks = [x.symbol for x in selected[:self.num_stocks]]
+        self.selected_stocks = [x.Symbol for x in selected[:self.num_stocks]]
         return self.selected_stocks
 
     def calculate_momentum(self, stocks):
@@ -95,9 +95,9 @@ class MidCapMomentumFactorStrategy(QCAlgorithm):
         self.momentum_scores.clear()
 
         for stock in stocks:
-            symbol = stock.symbol
+            symbol = stock.Symbol
 
-            history = self.History(symbol, self.momentum_lookback + 10, Resolution.DAILY)
+            history = self.History(symbol, self.momentum_lookback + 10, Resolution.Daily)
             if history.empty or len(history) < self.momentum_lookback:
                 continue
 
@@ -154,20 +154,20 @@ class MidCapMomentumFactorStrategy(QCAlgorithm):
 
         # Liquidate removed stocks
         for symbol in self.Portfolio.keys:
-            if symbol not in self.selected_stocks and self.Portfolio[symbol].invested:
+            if symbol not in self.selected_stocks and self.Portfolio[symbol].Invested:
                 self.Liquidate(symbol, tag="REMOVED")
 
         # Rebalance to targets
         for symbol in self.selected_stocks:
-            self.set_holdings(symbol, target_weight)
+            self.SetHoldings(symbol, target_weight)
 
         self.Log(f"REBALANCED: {len(self.selected_stocks)} positions")
 
     def OnSecuritiesChanged(self, changes):
         """Handle universe changes."""
         for security in changes.removed_securities:
-            if self.Portfolio[security.symbol].invested:
-                self.Liquidate(security.symbol, tag="UNIVERSE_EXIT")
+            if self.Portfolio[security.Symbol].Invested:
+                self.Liquidate(security.Symbol, tag="UNIVERSE_EXIT")
 
     def OnData(self, data):
         """Process data."""

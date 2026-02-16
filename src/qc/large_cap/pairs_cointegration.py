@@ -50,10 +50,10 @@ class PairsCointegrationStrategy(QCAlgorithm):
         ]
 
         # Add securities
-        self.symbols = {}
+        self.Symbols = {}
         for ticker1, ticker2 in self.potential_pairs:
-            self.symbols[ticker1] = self.AddEquity(ticker1, Resolution.DAILY).symbol
-            self.symbols[ticker2] = self.AddEquity(ticker2, Resolution.DAILY).symbol
+            self.Symbols[ticker1] = self.AddEquity(ticker1, Resolution.Daily).Symbol
+            self.Symbols[ticker2] = self.AddEquity(ticker2, Resolution.Daily).Symbol
 
         # Pair tracking
         self.active_pairs = {}  # Cointegrated pairs
@@ -61,18 +61,18 @@ class PairsCointegrationStrategy(QCAlgorithm):
         self.spread_stats = {}  # Spread statistics
 
         # Warmup
-        self.SetWarmUp(self.lookback + 10, Resolution.DAILY)
+        self.SetWarmUp(self.lookback + 10, Resolution.Daily)
 
         # Schedule
-        self.Schedule.on(
-            self.DateRules.week_start(),
-            self.TimeRules.after_market_open("SPY", 30),
+        self.Schedule.On(
+            self.DateRules.WeekStart(),
+            self.TimeRules.AfterMarketOpen("SPY", 30),
             self.test_cointegration
         )
 
-        self.Schedule.on(
-            self.DateRules.every_day(),
-            self.TimeRules.after_market_open("SPY", 60),
+        self.Schedule.On(
+            self.DateRules.EveryDay(),
+            self.TimeRules.AfterMarketOpen("SPY", 60),
             self.check_signals
         )
 
@@ -84,12 +84,12 @@ class PairsCointegrationStrategy(QCAlgorithm):
         self.active_pairs.clear()
 
         for ticker1, ticker2 in self.potential_pairs:
-            symbol1 = self.symbols[ticker1]
-            symbol2 = self.symbols[ticker2]
+            symbol1 = self.Symbols[ticker1]
+            symbol2 = self.Symbols[ticker2]
 
             # Get history
-            history1 = self.History(symbol1, self.lookback, Resolution.DAILY)
-            history2 = self.History(symbol2, self.lookback, Resolution.DAILY)
+            history1 = self.History(symbol1, self.lookback, Resolution.Daily)
+            history2 = self.History(symbol2, self.lookback, Resolution.Daily)
 
             if history1.empty or history2.empty:
                 continue
@@ -221,7 +221,7 @@ class PairsCointegrationStrategy(QCAlgorithm):
             symbol2 = pair_data['symbol2']
 
             # Position sizing (dollar neutral)
-            capital_per_leg = self.Portfolio.total_portfolio_value * 0.05
+            capital_per_leg = self.Portfolio.TotalPortfolioValue * 0.05
 
             price1 = self.Securities[symbol1].price
             price2 = self.Securities[symbol2].price

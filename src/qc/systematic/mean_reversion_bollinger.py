@@ -50,13 +50,13 @@ class MeanReversionBollingerStrategy(QCAlgorithm):
         # Universe - mean reverting instruments
         self.tickers = ["XLF", "XLE", "XLU", "XLP", "XLI", "SPY", "IWM"]
 
-        self.symbol_data = {}
+        self.Symbol_data = {}
         for ticker in self.tickers:
-            security = self.AddEquity(ticker, Resolution.DAILY)
-            self.symbol_data[security.symbol] = SymbolData(self, security.symbol)
+            security = self.AddEquity(ticker, Resolution.Daily)
+            self.Symbol_data[security.Symbol] = SymbolData(self, security.Symbol)
 
         # Warmup
-        self.SetWarmUp(self.bb_period + 10, Resolution.DAILY)
+        self.SetWarmUp(self.bb_period + 10, Resolution.Daily)
 
         # Tracking
         self.entry_prices = {}
@@ -64,9 +64,9 @@ class MeanReversionBollingerStrategy(QCAlgorithm):
         self.entry_z_scores = {}
 
         # Schedule
-        self.Schedule.on(
-            self.DateRules.every_day(),
-            self.TimeRules.after_market_open("SPY", 30),
+        self.Schedule.On(
+            self.DateRules.EveryDay(),
+            self.TimeRules.AfterMarketOpen("SPY", 30),
             self.check_signals
         )
 
@@ -75,7 +75,7 @@ class MeanReversionBollingerStrategy(QCAlgorithm):
         if self.IsWarmingUp:
             return
 
-        for symbol, data in self.symbol_data.items():
+        for symbol, data in self.Symbol_data.items():
             if not data.is_ready:
                 continue
 
@@ -84,22 +84,22 @@ class MeanReversionBollingerStrategy(QCAlgorithm):
 
     def check_entry(self, symbol, data):
         """Check for mean reversion entry."""
-        if self.Portfolio[symbol].invested:
+        if self.Portfolio[symbol].Invested:
             return
 
         price = self.Securities[symbol].price
-        upper = data.bb.upper_band.current.value
-        lower = data.bb.lower_band.current.value
-        middle = data.bb.middle_band.current.value
-        rsi = data.rsi.current.value
-        adx = data.adx.current.value
+        upper = data.bb.UpperBand.Current.Value
+        lower = data.bb.LowerBand.Current.Value
+        middle = data.bb.MiddleBand.Current.Value
+        rsi = data.rsi.Current.Value
+        adx = data.adx.Current.Value
 
         # ADX filter - avoid strong trends
         if adx > self.adx_max:
             return
 
         # Calculate z-score
-        std = data.bb.standard_deviation.current.value
+        std = data.bb.StandardDeviation.Current.Value
         if std <= 0:
             return
         z_score = (price - middle) / std
@@ -121,7 +121,7 @@ class MeanReversionBollingerStrategy(QCAlgorithm):
 
         # Position sizing based on z-score
         base_pct = self.max_position_pct * scale
-        target_value = self.Portfolio.total_portfolio_value * base_pct
+        target_value = self.Portfolio.TotalPortfolioValue * base_pct
         shares = int(target_value / price) * direction
 
         if abs(shares) == 0:
@@ -140,13 +140,13 @@ class MeanReversionBollingerStrategy(QCAlgorithm):
 
     def check_exit(self, symbol, data):
         """Check exit conditions."""
-        if not self.Portfolio[symbol].invested:
+        if not self.Portfolio[symbol].Invested:
             return
 
         price = self.Securities[symbol].price
-        is_long = self.Portfolio[symbol].quantity > 0
-        middle = data.bb.middle_band.current.value
-        std = data.bb.standard_deviation.current.value
+        is_long = self.Portfolio[symbol].Quantity > 0
+        middle = data.bb.MiddleBand.Current.Value
+        std = data.bb.StandardDeviation.Current.Value
         entry_price = self.entry_prices.get(symbol, price)
         entry_time = self.entry_times.get(symbol, self.time)
 
@@ -189,17 +189,17 @@ class SymbolData:
     """Container for per-symbol indicators."""
 
     def __init__(self, algorithm, symbol):
-        self.symbol = symbol
+        self.Symbol = symbol
 
         # Bollinger Bands
-        self.bb = algorithm.bb(symbol, 20, 2.0, MovingAverageType.SIMPLE, Resolution.DAILY)
+        self.bb = algorithm.BB(symbol, 20, 2.0, MovingAverageType.SIMPLE, Resolution.Daily)
 
         # RSI for confirmation
-        self.rsi = algorithm.rsi(symbol, 14, MovingAverageType.WILDERS, Resolution.DAILY)
+        self.rsi = algorithm.RSI(symbol, 14, MovingAverageType.WILDERS, Resolution.Daily)
 
         # ADX for trend filter
-        self.adx = algorithm.adx(symbol, 14, Resolution.DAILY)
+        self.adx = algorithm.ADX(symbol, 14, Resolution.Daily)
 
     @property
     def is_ready(self):
-        return self.bb.is_ready and self.rsi.is_ready and self.adx.is_ready
+        return self.bb.IsReady and self.rsi.IsReady and self.adx.IsReady

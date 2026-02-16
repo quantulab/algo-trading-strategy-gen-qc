@@ -38,36 +38,36 @@ class DojiDayOneStrategy(QCAlgorithm):
         self.overnight_size_reduction = 0.50  # 50% of normal size overnight
 
         # Universe
-        self.UniverseSettings.resolution = Resolution.DAILY
-        self.AddUniverse(self.coarse_selection)
+        self.UniverseSettings.Resolution = Resolution.Daily
+        self.AddUniverse(self.CoarseSelection)
 
         # Tracking
         self.doji_candidates = {}  # Stocks meeting criteria today
         self.positions = {}
 
         # Schedule - scan near close
-        self.Schedule.on(
-            self.DateRules.every_day(),
-            self.TimeRules.before_market_close("SPY", 30),
+        self.Schedule.On(
+            self.DateRules.EveryDay(),
+            self.TimeRules.BeforeMarketClose("SPY", 30),
             self.scan_for_doji
         )
 
         # Check Day 2 opens
-        self.Schedule.on(
-            self.DateRules.every_day(),
-            self.TimeRules.after_market_open("SPY", 15),
+        self.Schedule.On(
+            self.DateRules.EveryDay(),
+            self.TimeRules.AfterMarketOpen("SPY", 15),
             self.check_day2_entries
         )
 
-    def coarse_selection(self, coarse):
+    def CoarseSelection(self, coarse):
         """Select liquid stocks with high volume."""
         selected = [x for x in coarse
-                   if x.has_fundamental_data
-                   and x.price > 1
-                   and x.dollar_volume > 500000]
+                   if x.HasFundamentalData
+                   and x.Price > 1
+                   and x.DollarVolume > 500000]
 
-        return [x.symbol for x in sorted(selected,
-                key=lambda x: x.dollar_volume, reverse=True)[:200]]
+        return [x.Symbol for x in sorted(selected,
+                key=lambda x: x.DollarVolume, reverse=True)[:200]]
 
     def scan_for_doji(self):
         """Scan for doji day one candidates."""
@@ -76,8 +76,8 @@ class DojiDayOneStrategy(QCAlgorithm):
 
         self.doji_candidates.clear()
 
-        for symbol in self.ActiveSecurities.keys:
-            if self.Portfolio[symbol].invested:
+        for symbol in self.ActiveSecurities.Keys:
+            if self.Portfolio[symbol].Invested:
                 continue
 
             self.evaluate_doji_setup(symbol)
@@ -85,7 +85,7 @@ class DojiDayOneStrategy(QCAlgorithm):
     def evaluate_doji_setup(self, symbol):
         """Check if stock has doji day one setup."""
         # Get today's bar
-        history = self.History(symbol, 5, Resolution.DAILY)
+        history = self.History(symbol, 5, Resolution.Daily)
         if history.empty or len(history) < 2:
             return
 
@@ -157,11 +157,11 @@ class DojiDayOneStrategy(QCAlgorithm):
             return
 
         # Position sizing
-        risk_amount = self.Portfolio.total_portfolio_value * adjusted_risk
+        risk_amount = self.Portfolio.TotalPortfolioValue * adjusted_risk
         shares = int(risk_amount / stop_distance)
 
         # Cap at max loss percentage
-        max_shares_for_loss = int(self.Portfolio.total_portfolio_value * 0.03 / price)  # 3% position
+        max_shares_for_loss = int(self.Portfolio.TotalPortfolioValue * 0.03 / price)  # 3% position
         shares = min(shares, max_shares_for_loss)
 
         if shares <= 0:
@@ -185,7 +185,7 @@ class DojiDayOneStrategy(QCAlgorithm):
         """Check for Day 2 gap down entries."""
         # For stocks we didn't enter on Day 1
         for symbol in list(self.doji_candidates.keys()):
-            if self.Portfolio[symbol].invested:
+            if self.Portfolio[symbol].Invested:
                 continue
 
             setup = self.doji_candidates[symbol]
@@ -208,10 +208,10 @@ class DojiDayOneStrategy(QCAlgorithm):
             return
 
         # Position sizing (normal size for day trade)
-        risk_amount = self.Portfolio.total_portfolio_value * 0.02
+        risk_amount = self.Portfolio.TotalPortfolioValue * 0.02
         shares = int(risk_amount / stop_distance)
 
-        max_shares = int(self.Portfolio.total_portfolio_value * 0.05 / price)
+        max_shares = int(self.Portfolio.TotalPortfolioValue * 0.05 / price)
         shares = min(shares, max_shares)
 
         if shares <= 0:
@@ -233,7 +233,7 @@ class DojiDayOneStrategy(QCAlgorithm):
     def OnData(self, data):
         """Monitor positions."""
         for symbol in list(self.positions.keys()):
-            if not self.Portfolio[symbol].invested:
+            if not self.Portfolio[symbol].Invested:
                 self.cleanup(symbol)
                 continue
 

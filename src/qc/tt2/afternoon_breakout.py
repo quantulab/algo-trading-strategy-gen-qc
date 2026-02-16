@@ -35,44 +35,44 @@ class AfternoonBreakoutStrategy(QCAlgorithm):
         self.max_market_cap = 100e6  # $100M
 
         # Universe
-        self.UniverseSettings.resolution = Resolution.MINUTE
-        self.AddUniverse(self.coarse_selection)
+        self.UniverseSettings.Resolution = Resolution.Minute
+        self.AddUniverse(self.CoarseSelection)
 
         # Tracking
         self.consolidation_tracking = {}
         self.positions = {}
 
         # Schedule afternoon scan
-        self.Schedule.on(
-            self.DateRules.every_day(),
-            self.TimeRules.at(12, 0),  # Start checking at noon
+        self.Schedule.On(
+            self.DateRules.EveryDay(),
+            self.TimeRules.At(12, 0),  # Start checking at noon
             self.start_afternoon_scan
         )
 
-        self.Schedule.on(
-            self.DateRules.every_day(),
-            self.TimeRules.every(timedelta(minutes=5)),
-            self.check_breakouts
+        self.Schedule.On(
+            self.DateRules.EveryDay(),
+            self.TimeRules.Every(timedelta(minutes=5)),
+            self.CheckBreakouts
         )
 
         # Stop scanning at 3:30 PM
-        self.Schedule.on(
-            self.DateRules.every_day(),
-            self.TimeRules.at(15, 30),
+        self.Schedule.On(
+            self.DateRules.EveryDay(),
+            self.TimeRules.At(15, 30),
             self.stop_scanning
         )
 
         self.is_scanning = False
 
-    def coarse_selection(self, coarse):
+    def CoarseSelection(self, coarse):
         """Select small cap momentum stocks."""
         selected = [x for x in coarse
-                   if x.has_fundamental_data
-                   and x.price > 1 and x.price < 30
-                   and x.dollar_volume > 500000]
+                   if x.HasFundamentalData
+                   and x.Price > 1 and x.Price < 30
+                   and x.DollarVolume > 500000]
 
-        return [x.symbol for x in sorted(selected,
-                key=lambda x: x.dollar_volume, reverse=True)[:100]]
+        return [x.Symbol for x in sorted(selected,
+                key=lambda x: x.DollarVolume, reverse=True)[:100]]
 
     def start_afternoon_scan(self):
         """Start scanning for afternoon breakout setups."""
@@ -88,8 +88,8 @@ class AfternoonBreakoutStrategy(QCAlgorithm):
         if self.IsWarmingUp or not self.is_scanning:
             return
 
-        for symbol in self.ActiveSecurities.keys:
-            if self.Portfolio[symbol].invested:
+        for symbol in self.ActiveSecurities.Keys:
+            if self.Portfolio[symbol].Invested:
                 continue
 
             self.evaluate_consolidation(symbol)
@@ -97,12 +97,12 @@ class AfternoonBreakoutStrategy(QCAlgorithm):
     def evaluate_consolidation(self, symbol):
         """Check if stock is consolidating after big move."""
         # Get today's history
-        history = self.History(symbol, 390, Resolution.MINUTE)  # Full day
+        history = self.History(symbol, 390, Resolution.Minute)  # Full day
         if history.empty or len(history) < 60:
             return
 
         # Get previous close for gap calculation
-        daily_history = self.History(symbol, 2, Resolution.DAILY)
+        daily_history = self.History(symbol, 2, Resolution.Daily)
         if daily_history.empty or len(daily_history) < 2:
             return
 
@@ -159,7 +159,7 @@ class AfternoonBreakoutStrategy(QCAlgorithm):
 
         self.Log(f"CONSOLIDATION: {symbol} | Gain: {day_gain:.1%} | Range: {range_high:.2f}-{range_low:.2f}")
 
-    def check_breakouts(self):
+    def CheckBreakouts(self):
         """Check for breakouts from consolidation."""
         if self.IsWarmingUp or not self.is_scanning:
             return
@@ -171,7 +171,7 @@ class AfternoonBreakoutStrategy(QCAlgorithm):
             return
 
         for symbol, setup in list(self.consolidation_tracking.items()):
-            if self.Portfolio[symbol].invested:
+            if self.Portfolio[symbol].Invested:
                 continue
 
             self.check_breakout_entry(symbol, setup)
@@ -184,7 +184,7 @@ class AfternoonBreakoutStrategy(QCAlgorithm):
         if price > setup['range_high'] * 1.002:  # Small buffer
 
             # Get recent volume to confirm
-            history = self.History(symbol, 5, Resolution.MINUTE)
+            history = self.History(symbol, 5, Resolution.Minute)
             if history.empty:
                 return
 
@@ -205,11 +205,11 @@ class AfternoonBreakoutStrategy(QCAlgorithm):
             return
 
         # Position sizing
-        risk_amount = self.Portfolio.total_portfolio_value * 0.02
+        risk_amount = self.Portfolio.TotalPortfolioValue * 0.02
         shares = int(risk_amount / stop_distance)
 
         # Cap position
-        max_shares = int(self.Portfolio.total_portfolio_value * 0.05 / price)
+        max_shares = int(self.Portfolio.TotalPortfolioValue * 0.05 / price)
         shares = min(shares, max_shares)
 
         if shares <= 0:
@@ -234,7 +234,7 @@ class AfternoonBreakoutStrategy(QCAlgorithm):
             self.scan_for_consolidations()
 
         for symbol in list(self.positions.keys()):
-            if not self.Portfolio[symbol].invested:
+            if not self.Portfolio[symbol].Invested:
                 self.cleanup(symbol)
                 continue
 

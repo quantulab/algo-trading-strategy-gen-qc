@@ -42,52 +42,52 @@ class LowCapMomentumBreakoutStrategy(QCAlgorithm):
         self.regime_long = 63
 
         # Universe
-        self.UniverseSettings.resolution = Resolution.HOUR
-        self.AddUniverse(self.coarse_selection)
+        self.UniverseSettings.Resolution = Resolution.Hour
+        self.AddUniverse(self.CoarseSelection)
 
         # Tracking
-        self.symbol_data = {}
+        self.Symbol_data = {}
         self.positions = {}
         self.regime_state = {}
 
         # Schedule
-        self.Schedule.on(
-            self.DateRules.every_day(),
-            self.TimeRules.after_market_open("SPY", 30),
+        self.Schedule.On(
+            self.DateRules.EveryDay(),
+            self.TimeRules.AfterMarketOpen("SPY", 30),
             self.scan_breakouts
         )
 
-        self.Schedule.on(
-            self.DateRules.every_day(),
-            self.TimeRules.every(timedelta(hours=1)),
-            self.check_entries
+        self.Schedule.On(
+            self.DateRules.EveryDay(),
+            self.TimeRules.Every(timedelta(hours=1)),
+            self.CheckEntries
         )
 
-    def coarse_selection(self, coarse):
+    def CoarseSelection(self, coarse):
         """Select low-cap stocks."""
         selected = [x for x in coarse
-                   if x.has_fundamental_data
-                   and x.price > 1 and x.price < 20
-                   and x.dollar_volume > 500000]
+                   if x.HasFundamentalData
+                   and x.Price > 1 and x.Price < 20
+                   and x.DollarVolume > 500000]
 
-        return [x.symbol for x in sorted(selected,
-                key=lambda x: x.dollar_volume, reverse=True)[:100]]
+        return [x.Symbol for x in sorted(selected,
+                key=lambda x: x.DollarVolume, reverse=True)[:100]]
 
     def scan_breakouts(self):
         """Scan for breakout setups."""
         if self.IsWarmingUp:
             return
 
-        for symbol in self.ActiveSecurities.keys:
-            if symbol not in self.symbol_data:
-                self.symbol_data[symbol] = SymbolData(self, symbol)
+        for symbol in self.ActiveSecurities.Keys:
+            if symbol not in self.Symbol_data:
+                self.Symbol_data[symbol] = SymbolData(self, symbol)
 
             self.evaluate_regime(symbol)
             self.evaluate_breakout(symbol)
 
     def evaluate_regime(self, symbol):
         """Determine regime using floor/ceiling method."""
-        history = self.History(symbol, self.regime_long + 10, Resolution.DAILY)
+        history = self.History(symbol, self.regime_long + 10, Resolution.Daily)
         if history.empty or len(history) < self.regime_long:
             return
 
@@ -114,14 +114,14 @@ class LowCapMomentumBreakoutStrategy(QCAlgorithm):
 
     def evaluate_breakout(self, symbol):
         """Evaluate breakout potential."""
-        if symbol not in self.symbol_data:
+        if symbol not in self.Symbol_data:
             return
 
-        data = self.symbol_data[symbol]
+        data = self.Symbol_data[symbol]
         if not data.is_ready:
             return
 
-        history = self.History(symbol, self.breakout_lookback + 1, Resolution.DAILY)
+        history = self.History(symbol, self.breakout_lookback + 1, Resolution.Daily)
         if history.empty or len(history) < self.breakout_lookback:
             return
 
@@ -141,13 +141,13 @@ class LowCapMomentumBreakoutStrategy(QCAlgorithm):
         data.volume_ratio = volume_ratio
         data.avg_volume = avg_volume
 
-    def check_entries(self):
+    def CheckEntries(self):
         """Check for entry signals."""
         if self.IsWarmingUp:
             return
 
-        for symbol, data in self.symbol_data.items():
-            if self.Portfolio[symbol].invested:
+        for symbol, data in self.Symbol_data.items():
+            if self.Portfolio[symbol].Invested:
                 self.check_exit(symbol, data)
                 continue
 
@@ -168,7 +168,7 @@ class LowCapMomentumBreakoutStrategy(QCAlgorithm):
         # Breakout condition
         if price > data.breakout_level:
             # Volume confirmation
-            current_bar = self.History(symbol, 1, Resolution.HOUR)
+            current_bar = self.History(symbol, 1, Resolution.Hour)
             if current_bar.empty:
                 return
 
@@ -177,13 +177,13 @@ class LowCapMomentumBreakoutStrategy(QCAlgorithm):
 
             if current_volume > hourly_avg * self.min_volume_ratio:
                 # RSI check (not overbought)
-                if data.rsi.is_ready and data.rsi.current.value < 80:
+                if data.rsi.IsReady and data.rsi.Current.Value < 80:
                     self.enter_long(symbol, data)
 
     def enter_long(self, symbol, data):
         """Enter breakout long."""
         price = self.Securities[symbol].price
-        atr = data.atr.current.value if data.atr.is_ready else price * 0.05
+        atr = data.atr.Current.Value if data.atr.IsReady else price * 0.05
 
         # Stop below entry candle or ATR-based
         stop_price = price - (atr * 2)
@@ -193,12 +193,12 @@ class LowCapMomentumBreakoutStrategy(QCAlgorithm):
             return
 
         # Position sizing
-        risk_amount = self.Portfolio.total_portfolio_value * 0.02
+        risk_amount = self.Portfolio.TotalPortfolioValue * 0.02
         shares = int(risk_amount / stop_distance)
 
         # Cap at 5% of ADV
         max_shares_adv = int(data.avg_volume * 0.05) if data.avg_volume else shares
-        max_shares_port = int(self.Portfolio.total_portfolio_value * 0.05 / price)
+        max_shares_port = int(self.Portfolio.TotalPortfolioValue * 0.05 / price)
         shares = min(shares, max_shares_adv, max_shares_port)
 
         if shares <= 0:
@@ -244,7 +244,7 @@ class LowCapMomentumBreakoutStrategy(QCAlgorithm):
 
         # 4. Trail stop
         if profit_pct >= 0.05:
-            new_stop = price - (data.atr.current.value * 1.5 if data.atr.is_ready else price * 0.03)
+            new_stop = price - (data.atr.Current.Value * 1.5 if data.atr.IsReady else price * 0.03)
             if new_stop > pos['stop_price']:
                 pos['stop_price'] = new_stop
 
@@ -267,9 +267,9 @@ class SymbolData:
     """Per-symbol indicators."""
 
     def __init__(self, algorithm, symbol):
-        self.symbol = symbol
-        self.rsi = algorithm.rsi(symbol, 14, MovingAverageType.WILDERS, Resolution.HOUR)
-        self.atr = algorithm.atr(symbol, 14, MovingAverageType.SIMPLE, Resolution.HOUR)
+        self.Symbol = symbol
+        self.rsi = algorithm.RSI(symbol, 14, MovingAverageType.WILDERS, Resolution.Hour)
+        self.atr = algorithm.ATR(symbol, 14, MovingAverageType.SIMPLE, Resolution.Hour)
 
         self.breakout_level = None
         self.volume_ratio = 0
@@ -277,4 +277,4 @@ class SymbolData:
 
     @property
     def is_ready(self):
-        return self.rsi.is_ready and self.atr.is_ready
+        return self.rsi.IsReady and self.atr.IsReady

@@ -42,8 +42,8 @@ class RegimeDetectionStrategy(QCAlgorithm):
         self.max_drawdown_override = 0.15  # Shift to crisis if DD > 15%
 
         # Add market indicators
-        self.spy = self.AddEquity("SPY", Resolution.DAILY).symbol
-        self.vix = self.add_data(CBOE, "VIX", Resolution.DAILY).symbol
+        self.spy = self.AddEquity("SPY", Resolution.Daily).Symbol
+        self.vix = self.AddData(CBOE, "VIX", Resolution.Daily).Symbol
 
         # Trend following assets
         self.trend_assets = ["SPY", "QQQ", "IWM"]
@@ -56,49 +56,49 @@ class RegimeDetectionStrategy(QCAlgorithm):
         self.all_symbols = {}
         for ticker in self.trend_assets + self.defensive_assets + self.mr_assets:
             if ticker != "SPY":  # Already added
-                security = self.AddEquity(ticker, Resolution.DAILY)
-                self.all_symbols[ticker] = security.symbol
+                security = self.AddEquity(ticker, Resolution.Daily)
+                self.all_symbols[ticker] = security.Symbol
 
         self.all_symbols["SPY"] = self.spy
 
         # Indicators
-        self.spy_sma_short = self.sma(self.spy, self.lookback_short, Resolution.DAILY)
-        self.spy_sma_medium = self.sma(self.spy, self.lookback_medium, Resolution.DAILY)
-        self.spy_sma_long = self.sma(self.spy, self.lookback_long, Resolution.DAILY)
-        self.spy_roc = self.roc(self.spy, self.lookback_medium, Resolution.DAILY)
+        self.spy_sma_short = self.SMA(self.spy, self.lookback_short, Resolution.Daily)
+        self.spy_sma_medium = self.SMA(self.spy, self.lookback_medium, Resolution.Daily)
+        self.spy_sma_long = self.SMA(self.spy, self.lookback_long, Resolution.Daily)
+        self.spy_roc = self.ROC(self.spy, self.lookback_medium, Resolution.Daily)
 
         # Regime tracking
         self.current_regime = "unknown"
         self.regime_history = deque(maxlen=self.regime_smoothing_days)
-        self.Portfolio_high = self.Portfolio.total_portfolio_value
+        self.Portfolio_high = self.Portfolio.TotalPortfolioValue
 
         # Volatility history for percentile
         self.volatility_history = deque(maxlen=252)
 
         # Warmup
-        self.SetWarmUp(self.lookback_long + 10, Resolution.DAILY)
+        self.SetWarmUp(self.lookback_long + 10, Resolution.Daily)
 
         # Schedule regime check
-        self.Schedule.on(
-            self.DateRules.every_day(),
-            self.TimeRules.after_market_open("SPY", 30),
-            self.update_regime
+        self.Schedule.On(
+            self.DateRules.EveryDay(),
+            self.TimeRules.AfterMarketOpen("SPY", 30),
+            self.UpdateRegime
         )
 
         # Weekly rebalance
-        self.Schedule.on(
-            self.DateRules.every(DayOfWeek.MONDAY),
-            self.TimeRules.after_market_open("SPY", 60),
-            self.rebalance_portfolio
+        self.Schedule.On(
+            self.DateRules.Every(DayOfWeek.MONDAY),
+            self.TimeRules.AfterMarketOpen("SPY", 60),
+            self.RebalancePortfolio
         )
 
-    def update_regime(self):
+    def UpdateRegime(self):
         """Detect and update market regime."""
         if self.IsWarmingUp:
             return
 
         # Check drawdown override
-        current_value = self.Portfolio.total_portfolio_value
+        current_value = self.Portfolio.TotalPortfolioValue
         if current_value > self.Portfolio_high:
             self.Portfolio_high = current_value
 
@@ -140,10 +140,10 @@ class RegimeDetectionStrategy(QCAlgorithm):
 
         # Get current values
         price = self.Securities[self.spy].price
-        sma_short = self.spy_sma_short.current.value
-        sma_medium = self.spy_sma_medium.current.value
-        sma_long = self.spy_sma_long.current.value
-        momentum = self.spy_roc.current.value
+        sma_short = self.spy_sma_short.Current.Value
+        sma_medium = self.spy_sma_medium.Current.Value
+        sma_long = self.spy_sma_long.Current.Value
+        momentum = self.spy_roc.Current.Value
 
         # Get VIX for volatility regime
         vix_value = 20  # Default
@@ -151,7 +151,7 @@ class RegimeDetectionStrategy(QCAlgorithm):
             vix_value = self.Securities[self.vix].price
 
         # Calculate recent volatility
-        history = self.History(self.spy, 21, Resolution.DAILY)
+        history = self.History(self.spy, 21, Resolution.Daily)
         if not history.empty:
             returns = history['close'].pct_change().dropna()
             current_vol = returns.std() * np.sqrt(252) * 100
@@ -238,7 +238,7 @@ class RegimeDetectionStrategy(QCAlgorithm):
 
         return scores
 
-    def rebalance_portfolio(self):
+    def RebalancePortfolio(self):
         """Rebalance based on current regime."""
         if self.IsWarmingUp or self.current_regime == "unknown":
             return
@@ -251,7 +251,7 @@ class RegimeDetectionStrategy(QCAlgorithm):
         for ticker, weight in allocations.items():
             if ticker in self.all_symbols:
                 symbol = self.all_symbols[ticker]
-                self.set_holdings(symbol, weight)
+                self.SetHoldings(symbol, weight)
 
     def get_regime_allocations(self):
         """Get target allocations based on regime."""

@@ -79,6 +79,34 @@ systematic development.
 | Sentiment | News, social, funding rates | Behavioral edge |
 | ML-Based | Model predictions | Pattern recognition |
 
+### Step 2b — TT2 Strategy Recognition (Small-Cap Equities)
+
+**If the idea involves small-cap stocks, penny stocks, or momentum runners, check for TT2 patterns:**
+
+**TT2 Short Patterns:**
+| Pattern | Key Signals | Recognition |
+|---------|-------------|-------------|
+| Frontside Short | Day 2+ runner, exhaustion | "multi-day", "extended", "Day 2" |
+| Doji Day One | 40%+ gap, close below open | "doji", "reversal candle", "gap up faded" |
+| Bounce Short | Failed bounce to resistance | "bounce", "resistance", "rejection" |
+| Overextended Gap Down | Gap down from extended | "gap down", "overextended", "previous close" |
+| Daily Resistance Short | Daily chart resistance | "daily resistance", "swing short" |
+
+**TT2 Long Patterns:**
+| Pattern | Key Signals | Recognition |
+|---------|-------------|-------------|
+| Reversal Long | 300%+ run, first red day | "reversal", "first red day", "dip buy" |
+| Afternoon Breakout | 20%+ day, consolidation | "afternoon", "consolidation", "breakout" |
+| Multi-Day Breakout | 3+ day base, volume | "base", "multi-day", "volume building" |
+
+**If TT2 pattern is detected, include:**
+```yaml
+tt2_pattern_detected: true
+tt2_strategy_id: "tt2-doji-day-one"  # or appropriate strategy
+tt2_confidence: 0.0-1.0
+tt2_notes: "Matches Doji Day One pattern - 40%+ gainer with reversal candle"
+```
+
 ### Step 3 — Asset & Timeframe Identification
 
 **Asset Classes:**
@@ -136,6 +164,13 @@ output:
   clarifying_questions: ["What is your target Sharpe ratio?", "Leverage constraints?"]
   overall_confidence: 0.0-1.0
   can_proceed: true | false
+
+  # TT2 Integration (for small-cap equities)
+  tt2_pattern_detected: false | true
+  tt2_strategy_id: "tt2-doji-day-one | tt2-frontside-short | etc"
+  tt2_confidence: 0.0-1.0
+  tt2_notes: "Additional notes about TT2 pattern match"
+  check_dilution: true | false  # Should dilution analysis run?
 ```
 
 ---
@@ -167,7 +202,38 @@ overall_confidence: 0.65
 can_proceed: true
 ```
 
-### Example 2: Specific Technical Strategy
+### Example 2: TT2 Pattern - Doji Day One
+
+**Input:** "MULN gapped up 50% today but closed red with a doji, thinking of shorting overnight"
+
+**Output:**
+```yaml
+idea_core: "Short overnight on failed gap-up with doji reversal pattern"
+strategy_family: "mean_reversion"
+strategy_family_confidence: 0.85
+asset_class: "equities"
+suggested_assets: ["MULN"]
+primary_timeframe: "daily"
+secondary_timeframes: ["15m", "60m"]
+trading_style: "swing"
+direction_bias: "short_only"
+expected_trade_frequency: "1-3 trades/week"
+core_hypothesis: "Large gap-up days that close below open have high probability of gapping down next day"
+edge_source: "Behavioral - profit taking and failed momentum after exhaustion"
+key_indicators: ["Gap %", "Close vs Open", "Volume"]
+
+# TT2 Integration
+tt2_pattern_detected: true
+tt2_strategy_id: "tt2-doji-day-one"
+tt2_confidence: 0.92
+tt2_notes: "Classic Doji Day One setup - 50% gapper closing red. Historical 84% gap down rate."
+check_dilution: true  # Always check for small-cap equities
+
+overall_confidence: 0.88
+can_proceed: true
+```
+
+### Example 3: Specific Technical Strategy
 
 **Input:** "RSI divergence strategy on forex majors, 1H timeframe, targeting 2:1 RR"
 

@@ -1,0 +1,170 @@
+# Trading Strategy Generator Pipeline Configuration
+# Version 2.0 - Modular, plug-and-play architecture
+#
+# This configuration defines the complete pipeline with support for:
+# - Multiple nodes per stage (up to 10)
+# - Execution modes: sequential, parallel, conditional, ensemble
+# - Aggregation strategies: merge, synthesis, voting, weighted_voting, select_first
+# - TT2 strategy integration
+
+name: "trading-strategy-generator"
+version: "2.0"
+description: "Multi-agent pipeline for algorithmic trading strategy generation with TT2 integration"
+
+# Global defaults
+default_model: "claude-sonnet-4-20250514"
+default_max_tokens: 8192
+default_timeout_seconds: 300
+
+# Pipeline-level settings
+parallelization: "aggressive"  # aggressive | conservative | sequential
+fail_fast: false
+total_timeout_seconds: 3600
+
+# Knowledge base integration
+knowledge_base: "src/knowledge/strategies"
+enable_tt2_strategies: true
+
+# Pipeline stages
+stages:
+  # Stage 1: Strategy Ideation
+  - stage_id: 1
+    name: "strategy-ideation"
+    description: "Parse and classify the trading strategy idea"
+    execution_mode: "sequential"
+    nodes:
+      - node_id: "strategy-ideation"
+        template: "strategy-ideation-agent"
+        enabled: true
+
+      # Optional TT2 strategy matcher (runs if TT2 enabled)
+      - node_id: "tt2-matcher"
+        template: "tt2-strategy-matcher-agent"
+        enabled: true
+        condition:
+          field: "config.enable_tt2_strategies"
+          operator: "=="
+          value: true
+        output_field: "tt2_match"
+
+    aggregation:
+      strategy: "merge"
+
+  # Stage 2: Market Context
+  - stage_id: 2
+    name: "market-context"
+    description: "Analyze market conditions, asset characteristics, and execution context"
+    execution_mode: "sequential"
+    nodes:
+      - node_id: "market-context"
+        template: "market-context-agent"
+        enabled: true
+
+  # Stage 3: Research (Parallel)
+  - stage_id: 3
+    name: "research"
+    description: "Multi-angle research with parallel agents"
+    execution_mode: "parallel"
+    nodes:
+      - node_id: "market-research"
+        template: "market-research-agent"
+        enabled: true
+        output_field: "market_research"
+
+      - node_id: "strategy-archetype"
+        template: "strategy-archetype-agent"
+        enabled: true
+        output_field: "archetype_analysis"
+
+      - node_id: "similar-strategies"
+        template: "similar-strategies-agent"
+        enabled: true
+        output_field: "similar_strategies"
+
+      - node_id: "feasibility"
+        template: "feasibility-agent"
+        enabled: true
+        output_field: "feasibility"
+
+      # Optional dilution analysis for equities
+      - node_id: "dilution-analysis"
+        template: "dilution-analysis-agent"
+        enabled: true
+        condition:
+          field: "state.parsed_idea.asset_class"
+          operator: "=="
+          value: "equities"
+        output_field: "dilution_analysis"
+
+    aggregation:
+      strategy: "merge"
+
+  # Stage 4: Strategy Variants
+  - stage_id: 4
+    name: "strategy-variants"
+    description: "Generate multiple strategy variations"
+    execution_mode: "sequential"
+    nodes:
+      - node_id: "strategy-variants"
+        template: "strategy-variants-agent"
+        enabled: true
+
+  # Stage 5: Evaluation
+  - stage_id: 5
+    name: "evaluation"
+    description: "Score and rank strategy variants"
+    execution_mode: "sequential"
+    nodes:
+      - node_id: "evaluation"
+        template: "evaluation-agent"
+        enabled: true
+
+  # Stage 6: Strategy Specification
+  - stage_id: 6
+    name: "strategy-specification"
+    description: "Create complete strategy specification document"
+    execution_mode: "sequential"
+    nodes:
+      - node_id: "strategy-spec"
+        template: "strategy-specification-agent"
+        enabled: true
+
+  # Stage 7: Implementation Plan
+  - stage_id: 7
+    name: "implementation-plan"
+    description: "Plan code architecture and implementation tasks"
+    execution_mode: "sequential"
+    nodes:
+      - node_id: "implementation-plan"
+        template: "implementation-plan-agent"
+        enabled: true
+
+  # Stage 8: Risk Assessment
+  - stage_id: 8
+    name: "risk-assessment"
+    description: "Comprehensive risk assessment"
+    execution_mode: "sequential"
+    nodes:
+      - node_id: "risk-assessment"
+        template: "risk-assessment-agent"
+        enabled: true
+
+  # Stage 9: Validation
+  - stage_id: 9
+    name: "validation"
+    description: "Validate strategy for bias, overfitting, and consistency"
+    execution_mode: "sequential"
+    nodes:
+      - node_id: "validation"
+        template: "validation-agent"
+        enabled: true
+
+  # Stage 10: Code Generation
+  - stage_id: 10
+    name: "code-generation"
+    description: "Generate executable Python code"
+    execution_mode: "sequential"
+    nodes:
+      - node_id: "code-generation"
+        template: "code-generation-agent"
+        enabled: true

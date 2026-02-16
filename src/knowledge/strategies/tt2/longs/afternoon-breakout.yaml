@@ -1,0 +1,129 @@
+# TT2 Afternoon Breakout Strategy
+# Buying consolidation breakouts in the afternoon
+
+strategy_id: "tt2-afternoon-breakout"
+name: "Afternoon Breakout"
+source: "Trading Tickers 2"
+category: "long"
+description: >
+  Buy stocks that have run 20%+ intraday and consolidate for 60+
+  minutes before breaking out in the afternoon. Small market cap
+  (<$100M) stocks with this pattern often see continuation.
+
+keywords:
+  - "afternoon breakout"
+  - "consolidation"
+  - "60 minute"
+  - "small cap"
+  - "momentum continuation"
+
+prerequisites:
+  - intraday_gain_pct_min: 20
+    description: "Must be up at least 20% on the day"
+  - market_cap_max_millions: 100
+    description: "Market cap under $100M"
+  - consolidation_minutes_min: 60
+    description: "Must consolidate for at least 60 minutes"
+
+setup_criteria:
+  - "Stock up 20%+ on the day"
+  - "Consolidating in tight range for 60+ minutes"
+  - "Consolidation is near highs (not mid-range)"
+  - "Volume drying up during consolidation"
+  - "Small cap/low float (under $100M market cap)"
+
+entry_rules:
+  - trigger: "Buy on break above consolidation high"
+    confirmation: "Volume picks up on break"
+    timing: "After 12:00 PM (afternoon session)"
+
+  - trigger: "Buy on break of descending trendline within consolidation"
+    confirmation: "Higher lows forming"
+
+  - trigger: "Buy on VWAP hold and push"
+    confirmation: "Consolidation holds above VWAP, then breaks out"
+
+consolidation_patterns:
+  - type: "bull_flag"
+    description: "Tight consolidation with slight drift down"
+    strength: "Best pattern"
+
+  - type: "pennant"
+    description: "Triangular consolidation near highs"
+    strength: "Strong"
+
+  - type: "flat_top"
+    description: "Resistance at top, higher lows"
+    strength: "Strong"
+
+  - type: "ascending_triangle"
+    description: "Flat top with rising support"
+    strength: "Strong"
+
+exit_rules:
+  - type: "stop_loss"
+    condition: "Below consolidation low"
+    description: "Stop below the consolidation pattern"
+
+  - type: "stop_loss"
+    condition: "Break of VWAP"
+    description: "If loses VWAP, pattern may fail"
+
+  - type: "profit_target"
+    condition: "Measured move"
+    description: "Height of flag pole added to breakout"
+
+  - type: "trailing"
+    condition: "Trail with 9 EMA on 5min"
+    description: "Tight trailing stop for runners"
+
+risk_management:
+  golden_rule: "Never add to losing position"
+  initial_size: "Based on consolidation low stop"
+  quick_exit: "If breakout fails immediately, exit"
+  time_stop: "If no follow through in 15-30 min, reduce"
+
+timing_considerations:
+  - "Afternoon breakouts (after 12:00 PM) are ideal"
+  - "Avoid last 30 minutes (profit taking)"
+  - "Best between 1:00 PM - 3:30 PM"
+  - "Allow 60+ minutes of consolidation"
+
+ideal_conditions:
+  - "Market in risk-on mode"
+  - "Sector showing strength"
+  - "Float under 20M shares"
+  - "Catalyst behind the move"
+  - "Shorts trapped in morning"
+
+avoid_when:
+  - "Consolidation is too loose/wide"
+  - "Volume dead during consolidation"
+  - "Breaking down from consolidation"
+  - "Market is selling off"
+  - "Already extended 100%+ on day"
+
+timeframes:
+  primary: "5m"
+  secondary: ["1m", "15m"]
+
+statistics:
+  typical_hold_time: "30 minutes to 2 hours"
+  win_rate_estimate: "55-60%"
+  risk_reward: "2:1 to 4:1"
+  best_market: "Active momentum market"
+
+scan_criteria:
+  - "Up 20%+ on day"
+  - "Market cap < $100M"
+  - "Above VWAP"
+  - "Volume > 1M shares"
+  - "Relative volume > 3x"
+
+examples:
+  - symbol: "Example"
+    description: >
+      Stock opens at $3, spikes to $4.50 (50% gain) by 10 AM.
+      Consolidates between $4.20-$4.50 from 10 AM to 1 PM.
+      At 1:15 PM, breaks above $4.50 on volume. Buy at $4.55,
+      stop at $4.15 (below consolidation low), target $5.50+.

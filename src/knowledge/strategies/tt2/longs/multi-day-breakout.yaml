@@ -1,0 +1,152 @@
+# TT2 Multi-Day Breakout Strategy
+# Buying breakouts from multi-day consolidation patterns
+
+strategy_id: "tt2-multi-day-breakout"
+name: "Multi-Day Breakout"
+source: "Trading Tickers 2"
+category: "long"
+description: >
+  Buy stocks breaking out from multi-day consolidation patterns
+  on both listed and OTC markets. These setups offer better
+  risk/reward as the consolidation defines clear support levels.
+
+keywords:
+  - "multi-day"
+  - "breakout"
+  - "consolidation"
+  - "OTC"
+  - "swing trade"
+  - "base break"
+
+prerequisites:
+  - consolidation_days_min: 3
+    description: "At least 3 days of consolidation"
+  - volume_building: true
+    description: "Volume increasing into breakout"
+  - above_key_moving_averages: true
+    description: "Above 20 and 50 day MAs"
+
+setup_criteria:
+  - "3+ days of consolidation/basing"
+  - "Clear resistance level from multiple tests"
+  - "Volume increasing on up days, decreasing on down days"
+  - "Higher lows forming within the base"
+  - "Catalyst or sector strength driving interest"
+
+base_patterns:
+  - type: "flat_base"
+    description: "Tight sideways consolidation"
+    days: "3-10"
+    contraction: "< 10%"
+
+  - type: "cup_handle"
+    description: "Rounded base with small pullback"
+    days: "7-30"
+    handle: "1-3 days"
+
+  - type: "ascending_base"
+    description: "Consolidation with higher lows"
+    days: "5-15"
+    strength: "Very strong"
+
+  - type: "high_tight_flag"
+    description: "Flag after powerful move"
+    prior_gain: "100%+"
+    flag_correction: "10-20%"
+
+entry_rules:
+  - trigger: "Buy on break above consolidation high"
+    confirmation: "Volume > 50% above average"
+    timing: "First 2 hours or end of day"
+
+  - trigger: "Buy on break of downtrend line within base"
+    confirmation: "Shows accumulation"
+
+  - trigger: "Buy on gap up through resistance"
+    confirmation: "Gap with volume is strongest signal"
+
+exit_rules:
+  - type: "stop_loss"
+    condition: "Below consolidation low"
+    description: "Use consolidation low as stop"
+
+  - type: "stop_loss"
+    condition: "Below breakout pivot"
+    description: "If falls back into base, exit"
+
+  - type: "profit_target"
+    condition: "Measured move (base height)"
+    description: "Height of base = target above breakout"
+
+  - type: "trailing"
+    condition: "Trail with 10 day EMA"
+    description: "Swing trade trailing stop"
+
+risk_management:
+  golden_rule: "Never add to losing position"
+  stop_placement: "Below base low or recent swing low"
+  position_size: "Swing trade size"
+  time_allowance: "Give 2-3 days for follow through"
+
+otc_specific_notes:
+  - "OTC stocks can have explosive breakouts"
+  - "Check for dilution history before buying"
+  - "Liquidity can be thin - size accordingly"
+  - "Use limit orders, not market orders"
+  - "News often drives OTC breakouts"
+
+volume_analysis:
+  - pattern: "Accumulation"
+    description: "Heavy volume on up days, light on down days"
+    signal: "Bullish"
+
+  - pattern: "Dry up"
+    description: "Volume decreasing throughout base"
+    signal: "Neutral to bullish"
+
+  - pattern: "Breakout volume"
+    description: "Volume should be 50%+ above average"
+    signal: "Confirmation"
+
+ideal_conditions:
+  - "Catalyst upcoming or recent"
+  - "Sector strength"
+  - "Market in uptrend"
+  - "Float under 50M shares"
+  - "Tight base (small price range)"
+
+avoid_when:
+  - "Wide, loose consolidation"
+  - "Declining volume pattern"
+  - "Breaking down from base"
+  - "Heavy dilution history"
+  - "Weak market environment"
+
+timeframes:
+  primary: "daily"
+  secondary: ["4h", "60m", "15m"]
+
+position_management:
+  hold_time: "3-10 days typical"
+  scaling_in:
+    - at: "Initial breakout (50%)"
+    - at: "First pullback to breakout point (25%)"
+    - at: "Break of next resistance (25%)"
+  scaling_out:
+    - at: "50% of measured move (25%)"
+    - at: "100% of measured move (25%)"
+    - at: "Extended target (50%)"
+
+statistics:
+  typical_hold_time: "3-10 days"
+  win_rate_estimate: "45-55%"
+  risk_reward: "3:1 to 5:1"
+  best_market: "Bull market"
+
+examples:
+  - symbol: "Example"
+    description: >
+      Stock ran from $1 to $3 in January, then consolidated
+      between $2.50-$3 for 2 weeks. Volume dried up during base.
+      Breaks above $3 on 2x average volume. Buy at $3.10,
+      stop at $2.40 (below base low), target $4.50+ (measured move).

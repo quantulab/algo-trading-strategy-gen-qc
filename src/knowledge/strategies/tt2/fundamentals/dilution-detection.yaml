@@ -1,0 +1,172 @@
+# TT2 Dilution Detection Strategy
+# Identifying and avoiding dilution risk in small caps
+
+strategy_id: "tt2-dilution-detection"
+name: "Dilution Detection"
+source: "Trading Tickers 2"
+category: "fundamentals"
+description: >
+  Identify stocks with active or impending dilution that makes
+  them dangerous to trade long and attractive to short. Dilution
+  is the #1 killer of small-cap longs and understanding it is
+  critical for survival.
+
+keywords:
+  - "dilution"
+  - "toxic financing"
+  - "convertible notes"
+  - "shelf offering"
+  - "death spiral"
+  - "SEC filings"
+
+dilution_types:
+  - type: "direct_offering"
+    description: "Company sells shares directly"
+    impact: "Immediate dilution"
+    severity: "moderate"
+    warning_signs:
+      - "S-1, S-3 filing"
+      - "Prospectus announcement"
+      - "After hours news"
+
+  - type: "at_the_market"
+    description: "ATM offering - ongoing share sales"
+    impact: "Continuous selling pressure"
+    severity: "high"
+    warning_signs:
+      - "ATM agreement filing"
+      - "Persistent weakness on rallies"
+      - "Unexplained volume spikes"
+
+  - type: "convertible_notes"
+    description: "Debt that converts to shares"
+    impact: "Conversion creates selling"
+    severity: "very_high"
+    warning_signs:
+      - "8-K filings with note terms"
+      - "Floating conversion price"
+      - "Reset provisions"
+
+  - type: "warrants"
+    description: "Rights to buy shares at fixed price"
+    impact: "Overhang and exercise selling"
+    severity: "moderate"
+    warning_signs:
+      - "Warrant acceleration clauses"
+      - "Cashless exercise provisions"
+      - "Low exercise prices"
+
+  - type: "toxic_financing"
+    description: "Death spiral convertibles"
+    impact: "Catastrophic - avoid at all costs"
+    severity: "critical"
+    warning_signs:
+      - "Floating conversion with no floor"
+      - "Reset provisions"
+      - "Equity line agreements"
+
+sec_filings_to_monitor:
+  - filing: "S-1"
+    description: "Initial registration for offering"
+    action: "Check shares being registered"
+
+  - filing: "S-3"
+    description: "Shelf registration"
+    action: "Check amount and use of proceeds"
+
+  - filing: "8-K"
+    description: "Current events"
+    action: "Check for financing agreements"
+
+  - filing: "10-K/10-Q"
+    description: "Annual/Quarterly reports"
+    action: "Check notes payable, equity section"
+
+  - filing: "Form 4"
+    description: "Insider transactions"
+    action: "Check for insider selling"
+
+  - filing: "SC 13G/D"
+    description: "Institutional ownership"
+    action: "Check for lender positions"
+
+red_flags:
+  critical:
+    - "Floating conversion price with no floor"
+    - "Reset provisions on convertibles"
+    - "Equity line of credit agreements"
+    - "Multiple toxic lenders on cap table"
+    - "History of reverse splits"
+
+  high:
+    - "Active ATM program"
+    - "Large warrant overhang"
+    - "Convertible notes maturing soon"
+    - "Consistent insider selling"
+
+  moderate:
+    - "Shelf registration filed"
+    - "Warrants approaching exercise price"
+    - "Increasing share count quarter over quarter"
+
+analysis_checklist:
+  - item: "Check recent SEC filings (8-K, S-1, S-3)"
+    purpose: "Find financing agreements"
+
+  - item: "Review balance sheet liabilities"
+    purpose: "Find convertible notes"
+
+  - item: "Check share count over time"
+    purpose: "See historical dilution"
+
+  - item: "Research known toxic lenders"
+    purpose: "Identify death spiral risk"
+
+  - item: "Read financing terms carefully"
+    purpose: "Understand conversion mechanics"
+
+  - item: "Check for insider selling"
+    purpose: "Insiders know first"
+
+trading_implications:
+  longs:
+    - "Avoid stocks with active dilution"
+    - "Check before every entry"
+    - "Even good stocks get destroyed by dilution"
+    - "News won't save a diluting stock"
+
+  shorts:
+    - "Dilution creates shorting opportunities"
+    - "Best to short bounces, not breakdowns"
+    - "Cover into flushes (dilution sellers)"
+    - "Be careful of squeezes on heavily diluted names"
+
+known_toxic_lenders:
+  - "Note: Research current lenders"
+  - "Check SEC filings for recurring names"
+  - "Many use various entity names"
+  - "History of death spiral financing"
+
+output_schema:
+  overall_risk: "very_high | high | medium | low | none"
+  active_dilution:
+    - type: "ATM"
+      amount: "$5M remaining"
+      status: "active"
+  convertible_notes:
+    - principal: "$2M"
+      conversion_price: "floating"
+      maturity: "2024-06-01"
+  recommendation: "Avoid long positions"
+
+statistics:
+  impact: "Dilution destroys more small-cap longs than any other factor"
+  best_use: "Pre-trade screening for longs, setup identification for shorts"
+
+examples:
+  - symbol: "Example"
+    description: >
+      Stock runs from $1 to $5 on news. Looks great, but company
+      has $10M in toxic convertible notes with floating conversion.
+      As price rises, lenders convert and sell. Stock crashes back
+      to $1 within 2 weeks despite "good" fundamentals.

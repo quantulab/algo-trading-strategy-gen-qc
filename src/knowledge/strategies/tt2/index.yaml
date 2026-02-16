@@ -1,0 +1,51 @@
+# TT2 Strategy Index
+# Trading Tickers 2 by Tim Grittani
+#
+# This index provides metadata about all TT2 strategies in this knowledge base.
+
+source: "Trading Tickers 2"
+author: "Tim Grittani"
+description: >
+  Comprehensive trading strategies from Tim Grittani's Trading Tickers 2 course,
+  focusing on small-cap momentum plays, both long and short setups.
+
+categories:
+  shorts:
+    description: "Short selling strategies for overextended runners"
+    strategies:
+      - tt2-frontside-short
+      - tt2-doji-day-one
+      - tt2-bounce-short
+      - tt2-overextended-gap-down
+      - tt2-daily-resistance-short
+
+  longs:
+    description: "Long strategies for momentum plays"
+    strategies:
+      - tt2-reversal-long
+      - tt2-afternoon-breakout
+      - tt2-multi-day-breakout
+
+  fundamentals:
+    description: "Fundamental analysis for small-cap trading"
+    strategies:
+      - tt2-dilution-detection
+
+core_principles:
+  - "Never add to a losing position (Golden Rule)"
+  - "Position size based on chart-defined risk points"
+  - "Respect support/resistance levels"
+  - "Multi-timeframe confirmation improves odds"
+  - "Understand float rotation and volume context"
+  - "Day 2+ runners are better shorts than day 1"
+
+risk_rules:
+  max_loss_per_trade: "12%"
+  never_add_to_losers: true
+  position_sizing: "chart-point-based"
+
+market_focus:
+  - "Small-cap equities"
+  - "Low float runners"
+  - "Momentum plays"
+  - "Penny stocks and OTC"

@@ -1,0 +1,118 @@
+# TT2 Overextended Gap Down Strategy
+# Shorting into gap downs with previous close as risk
+
+strategy_id: "tt2-overextended-gap-down"
+name: "Overextended Gap Down Short"
+source: "Trading Tickers 2"
+category: "short"
+description: >
+  Short stocks that gap down after being overextended. Use the
+  previous day's close as your risk level for a defined stop.
+  Best on Day 2+ of a multi-day runner that shows exhaustion.
+
+keywords:
+  - "gap down"
+  - "overextended"
+  - "previous close"
+  - "continuation"
+  - "exhaustion"
+
+prerequisites:
+  - gap_down: true
+    description: "Stock must gap down from previous close"
+  - was_overextended: true
+    description: "Stock was overextended before the gap"
+  - previous_day_red: true
+    description: "Previous day showed weakness (ideally)"
+
+setup_criteria:
+  - "Stock ran significantly (50%+) in recent days"
+  - "Previous day showed exhaustion (upper wicks, doji, red)"
+  - "Gaps down on open with no positive news"
+  - "Gap is at least 5% from previous close"
+
+entry_rules:
+  - trigger: "Short on opening drive lower"
+    confirmation: "First 5 min candle is red, no bounce"
+    timing: "Within first 15 minutes"
+
+  - trigger: "Short on failed bounce to VWAP"
+    confirmation: "Bounces, rejects at VWAP"
+    timing: "After initial selloff"
+
+  - trigger: "Short on break of opening range low"
+    confirmation: "Breaks below first 15-30 min low"
+
+exit_rules:
+  - type: "stop_loss"
+    condition: "Previous day close"
+    description: "Stop at previous day's closing price"
+
+  - type: "stop_loss"
+    condition: "VWAP reclaim"
+    description: "If it gets back above VWAP and holds"
+
+  - type: "stop_loss"
+    max_loss_pct: 12
+    description: "Hard stop at 12% loss"
+
+  - type: "profit_target"
+    condition: "Gap fill (previous day's low)"
+    description: "First target is previous day's low"
+
+  - type: "profit_target"
+    condition: "Major support below"
+    description: "Extended target at next support"
+
+  - type: "trailing"
+    condition: "Trail below VWAP/moving averages"
+
+risk_management:
+  golden_rule: "Never add to losing position"
+  stop_placement: "Previous day close provides clean risk"
+  position_size: "Based on gap size to stop"
+  key_principle: "Gap down gives you defined risk"
+
+gap_analysis:
+  - type: "exhaustion_gap"
+    description: "Gap after extended run, likely to continue down"
+    action: "Best setup - short aggressively"
+
+  - type: "continuation_gap"
+    description: "Gap in direction of trend"
+    action: "Short if trend is down, skip if trend is up"
+
+  - type: "news_gap"
+    description: "Gap on specific news"
+    action: "Assess news - avoid if transformative"
+
+ideal_conditions:
+  - "Multi-day runner that's now Day 2+"
+  - "Previous day closed weak (doji, red candle)"
+  - "No positive pre-market news"
+  - "Sector/market weak"
+  - "Gap is 5-15% from previous close"
+
+avoid_when:
+  - "Positive news driving the gap up recovery"
+  - "Gap is too large (>20%) - may bounce first"
+  - "Strong sector momentum"
+  - "Stock is heavily shorted (squeeze risk)"
+
+timeframes:
+  primary: "5m"
+  secondary: ["1m", "15m", "daily"]
+
+statistics:
+  typical_hold_time: "1-4 hours"
+  win_rate_estimate: "60-70%"
+  risk_reward: "2:1 to 3:1"
+  best_setup: "Gap down after doji day 1"
+
+examples:
+  - symbol: "Example"
+    description: >
+      Stock ran from $3 to $8 over 3 days. Day 4 gaps down from
+      $8 close to $7 open. Short at $6.90 on first red candle,
+      stop at $8 (previous close), target $5.50. Risk $1.10,
+      reward $1.40 = 1.3:1 but high probability.

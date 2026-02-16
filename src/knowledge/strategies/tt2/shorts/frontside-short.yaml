@@ -1,0 +1,95 @@
+# TT2 Frontside Short Strategy
+# Best setup for shorting multi-day runners
+
+strategy_id: "tt2-frontside-short"
+name: "Frontside Short"
+source: "Trading Tickers 2"
+category: "short"
+description: >
+  Short multi-day runners on Day 2 or later when the "frontside" move
+  (initial momentum push) is complete and the stock begins to fade.
+  Day 2+ is statistically safer than Day 1 shorts.
+
+keywords:
+  - "frontside"
+  - "multi-day runner"
+  - "day 2"
+  - "momentum fade"
+  - "parabolic"
+
+prerequisites:
+  - day_of_move_min: 2
+    description: "Must be Day 2 or later of the move"
+  - has_had_significant_run: true
+    description: "Stock has already moved 50%+ from base"
+  - volume_vs_average_min: 2.0
+    description: "Volume at least 2x average"
+
+setup_criteria:
+  - "Multi-day runner that's been going for 2+ days"
+  - "Previous day showed signs of exhaustion (long upper wick, doji, etc.)"
+  - "Stock is extended from any moving average support"
+  - "Float is low to medium (creates fast moves both ways)"
+
+entry_rules:
+  - trigger: "Short on failed breakout to new highs"
+    confirmation: "Volume declining on push, rejection candle"
+
+  - trigger: "Short on break below previous day's low"
+    confirmation: "Confirms Day 2 sellers taking over"
+
+  - trigger: "Short on first red candle after opening push"
+    confirmation: "Morning fade pattern, especially if gap up"
+
+exit_rules:
+  - type: "stop_loss"
+    condition: "New high of day"
+    description: "Exit if stock makes new HOD after entry"
+
+  - type: "stop_loss"
+    condition: "Previous day's high"
+    max_loss_pct: 12
+    description: "Hard stop at PDH or 12% whichever is hit first"
+
+  - type: "profit_target"
+    condition: "VWAP or previous day's close"
+    description: "Cover portion into first flush"
+
+  - type: "trailing"
+    condition: "Trail stops as stock fades"
+    description: "Move stop to breakeven, then trail"
+
+risk_management:
+  golden_rule: "Never add to losing position"
+  initial_size: "Based on distance to stop (HOD or PDH)"
+  scaling: "Can add on confirmed breakdown, not on hope"
+  max_loss_pct: 12
+
+ideal_conditions:
+  - "Stock has been running for 2-3 days already"
+  - "Previous day closed with long upper wick"
+  - "Pre-market gap up on no news"
+  - "Shorts are covering (creates short-term support to fade)"
+
+avoid_when:
+  - "Day 1 of move (too risky)"
+  - "Fresh material news just dropped"
+  - "Stock is under heavy accumulation"
+  - "No clear resistance level for stop"
+
+timeframes:
+  primary: "5m"
+  secondary: ["1m", "15m", "daily"]
+
+statistics:
+  typical_hold_time: "1-3 hours to multiple days"
+  win_rate_estimate: "55-65%"
+  risk_reward: "2:1 to 3:1"
+  best_market: "Momentum market with active small-caps"
+
+examples:
+  - symbol: "Example"
+    description: >
+      Stock ran 100% over 2 days, Day 3 gaps up 10% but fails
+      to break Day 2 high. Short on rejection, stop above HOD,
+      target VWAP then previous day's close.

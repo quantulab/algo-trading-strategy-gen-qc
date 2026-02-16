@@ -1,0 +1,102 @@
+# TT2 Risk Management Rules
+# Core risk management principles from Trading Tickers 2
+
+source: "Trading Tickers 2"
+
+golden_rule:
+  name: "Never Add to Losing Positions"
+  description: >
+    The most critical rule in TT2. Never average down or add to a losing
+    position. If the trade is working, you can add. If it's not, accept
+    the loss and move on.
+  rationale: >
+    Adding to losers compounds losses exponentially. A small loss becomes
+    catastrophic when you keep adding hoping for a reversal.
+  violation_consequence: "Account destruction"
+
+position_sizing:
+  method: "chart-point-based"
+  description: >
+    Position size is determined by the distance to your stop loss on the
+    chart. Risk a fixed dollar amount per trade, then calculate shares
+    based on the stop distance.
+  formula: "shares = risk_amount / (entry_price - stop_price)"
+  example:
+    risk_amount: 500
+    entry_price: 5.00
+    stop_price: 4.50
+    position_size: 1000  # 500 / 0.50 = 1000 shares
+
+max_loss_thresholds:
+  per_trade:
+    soft_limit: "5%"
+    hard_limit: "12%"
+    description: "Exit if loss exceeds 12% on any position"
+
+  daily:
+    soft_limit: "3%"
+    hard_limit: "5%"
+    description: "Stop trading for the day if down 5%"
+
+  weekly:
+    soft_limit: "5%"
+    hard_limit: "10%"
+    description: "Reduce size and reassess after 10% weekly loss"
+
+stop_loss_placement:
+  shorts:
+    - type: "technical"
+      description: "Previous day high for overnight holds"
+    - type: "technical"
+      description: "Recent swing high for intraday"
+    - type: "percentage"
+      description: "12% max loss threshold"
+
+  longs:
+    - type: "technical"
+      description: "Below key support level"
+    - type: "technical"
+      description: "Below VWAP for day trades"
+    - type: "percentage"
+      description: "Accept quick small losses"
+
+scaling:
+  into_winners:
+    allowed: true
+    description: "Add to positions that are working in your favor"
+    rules:
+      - "Only add when position is already profitable"
+      - "Use tighter stop on added position"
+      - "Reduce size of add compared to initial"
+
+  into_losers:
+    allowed: false
+    description: "NEVER add to losing positions"
+    exception: "None - this rule has no exceptions"
+
+profit_taking:
+  shorts:
+    - "Cover into weakness/flushes"
+    - "Scale out, don't exit all at once"
+    - "Take profits into panic selling"
+
+  longs:
+    - "Sell into strength/spikes"
+    - "Scale out on the way up"
+    - "Don't get greedy on reversal plays"
+
+psychological_rules:
+  - name: "Accept small losses"
+    description: "Small losses are the cost of doing business"
+
+  - name: "Don't revenge trade"
+    description: "After a loss, don't immediately try to make it back"
+
+  - name: "Size down after losses"
+    description: "Reduce position sizes after consecutive losses"
+
+  - name: "Take breaks"
+    description: "Step away after emotional trades or big wins/losses"
+
+  - name: "Journal trades"
+    description: "Review and learn from every trade"

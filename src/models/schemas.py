@@ -197,6 +197,135 @@ class BacktestMetrics(BaseModel):
 
 
 # =============================================================================
+# TT2 Strategy Models
+# =============================================================================
+
+
+class TT2StrategyCategory(str, Enum):
+    """TT2 strategy categories."""
+    SHORT = "short"
+    LONG = "long"
+    FUNDAMENTALS = "fundamentals"
+
+
+class DilutionRiskLevel(str, Enum):
+    """Dilution risk classifications."""
+    CRITICAL = "critical"
+    VERY_HIGH = "very_high"
+    HIGH = "high"
+    MEDIUM = "medium"
+    LOW = "low"
+    NONE = "none"
+
+
+class TT2Prerequisite(BaseModel):
+    """A prerequisite condition for a TT2 strategy."""
+    condition: str = Field(description="Condition name (e.g., 'gain_pct_min')")
+    value: Any = Field(description="Required value")
+    met: bool | None = Field(default=None, description="Whether condition is met")
+    notes: str | None = None
+
+
+class TT2EntryRule(BaseModel):
+    """An entry rule from a TT2 strategy."""
+    trigger: str = Field(description="Entry trigger condition")
+    confirmation: str | None = Field(default=None, description="Required confirmation")
+    timing: str | None = Field(default=None, description="Timing guidance")
+
+
+class TT2ExitRule(BaseModel):
+    """An exit rule from a TT2 strategy."""
+    exit_type: str = Field(description="stop_loss | profit_target | trailing | time")
+    condition: str = Field(description="Exit condition")
+    max_loss_pct: float | None = Field(default=None, description="Maximum loss percentage")
+    description: str | None = None
+
+
+class TT2RiskManagement(BaseModel):
+    """TT2 risk management rules."""
+    golden_rule: str = Field(default="Never add to losing position")
+    max_loss_pct: float = Field(default=12.0, description="Maximum loss percentage per trade")
+    position_sizing: str = Field(default="chart-point-based")
+    stop_placement: str | None = None
+    scaling_rules: str | None = None
+
+
+class TT2StrategyTemplate(BaseModel):
+    """A TT2 strategy template loaded from knowledge base."""
+    strategy_id: str = Field(description="Unique strategy identifier (e.g., 'tt2-doji-day-one')")
+    name: str = Field(description="Human-readable strategy name")
+    source: str = Field(default="Trading Tickers 2")
+    category: TT2StrategyCategory
+    description: str | None = None
+
+    # Strategy conditions
+    prerequisites: list[TT2Prerequisite] = []
+    entry_rules: list[TT2EntryRule] = []
+    exit_rules: list[TT2ExitRule] = []
+
+    # Risk management
+    risk_management: TT2RiskManagement = Field(default_factory=TT2RiskManagement)
+
+    # Statistics
+    statistics: dict[str, Any] = Field(default_factory=dict)
+
+    # Metadata
+    keywords: list[str] = []
+    timeframes: list[Timeframe] = []
+    ideal_conditions: list[str] = []
+    avoid_when: list[str] = []
+
+
+class TT2StrategyMatch(BaseModel):
+    """Result of matching user idea to TT2 strategy."""
+    strategy_id: str
+    strategy_name: str
+    confidence: float = Field(ge=0, le=1)
+    match_reasons: list[str] = []
+    required_adaptations: list[str] = []
+    prerequisite_check: dict[str, list[str]] = Field(
+        default_factory=lambda: {"met": [], "not_met": [], "unknown": []}
+    )
+
+
+class DilutionSource(BaseModel):
+    """A source of dilution in a company."""
+    dilution_type: str = Field(description="ATM | convertible_note | warrant | direct_offering | toxic")
+    amount: str | None = None
+    status: str = Field(default="unknown", description="active | pending | unknown")
+    terms: str | None = Field(default=None, description="Key terms if known")
+    impact: str | None = None
+
+
+class DilutionAnalysis(BaseModel):
+    """Output from dilution analysis."""
+    overall_risk: DilutionRiskLevel
+    risk_score: int = Field(ge=0, le=100, description="Numeric risk score 0-100")
+    summary: str = Field(description="One sentence summary")
+
+    # Share count
+    current_shares: int | None = None
+    potential_dilution_shares: int | None = None
+    dilution_percentage: float | None = None
+
+    # Dilution sources
+    active_dilution: list[DilutionSource] = []
+    convertible_notes: list[DilutionSource] = []
+    warrants: DilutionSource | None = None
+
+    # Analysis
+    red_flags: list[str] = []
+    recent_filings: list[dict[str, str]] = []
+
+    # Recommendations
+    recommendation: str = Field(description="Trading recommendation based on dilution")
+    long_safe: bool = Field(default=True, description="Safe to hold long positions")
+    short_opportunity: bool = Field(default=False, description="Good shorting opportunity")
+
+    analysis_confidence: float = Field(ge=0, le=1)
+
+
+# =============================================================================
 # Stage 1: Strategy Ideation (Input Parsing)
 # =============================================================================
 

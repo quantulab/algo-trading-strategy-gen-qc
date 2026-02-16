@@ -98,6 +98,36 @@ Comprehensive risk assessment enables informed decision-making and proper risk b
 - Regime dependency
 - Decay risk
 
+### Level 7 — TT2 Risk Rules (Small-Cap Equities)
+
+When the strategy involves small-cap equities or momentum plays, apply TT2 risk principles:
+
+**Golden Rule: Never Add to Losing Positions**
+- This is the #1 rule - never average down
+- If the trade is not working, accept the loss
+- Adding to losers can destroy accounts
+
+**Position Sizing:**
+- Size based on chart-defined stop distance
+- Formula: shares = risk_amount / (entry - stop)
+- Never risk more than you can afford to lose
+
+**Maximum Loss Thresholds:**
+- Per trade: 12% hard stop
+- Daily: 5% max loss
+- Weekly: 10% max loss
+
+**Stop Loss Placement:**
+- Shorts: Previous day high or HOD
+- Longs: Below key support or recent swing low
+- Always have defined risk before entry
+
+**Dilution Risk (Critical for small-caps):**
+- Check for active ATM offerings
+- Identify toxic convertible notes
+- Review SEC filings for financing agreements
+- Dilution destroys more longs than any other factor
+
 ---
 
 ## Output Schema
@@ -259,6 +289,20 @@ output:
       rationale: "Pause and review if breached"
 
   risk_assessment_confidence: 0.0-1.0
+
+  # TT2 Risk Rules (for small-cap equities)
+  tt2_rules_applied: true | false
+  tt2_risk_checks:
+    golden_rule_reminder: "Never add to losing position"
+    max_loss_per_trade: "12%"
+    position_sizing_method: "chart-point-based"
+    stop_placement: "Previous day high/low or 12% whichever is closer"
+
+  dilution_risk:
+    assessed: true | false
+    risk_level: "critical | high | medium | low | none"
+    active_dilution: ["ATM program", "Convertible notes"]
+    recommendation: "Avoid long positions" | "Proceed with caution" | "Clear"
 ```
 
 ---

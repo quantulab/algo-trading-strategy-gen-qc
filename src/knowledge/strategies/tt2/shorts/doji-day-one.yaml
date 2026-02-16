@@ -1,0 +1,110 @@
+# TT2 Doji Day One Strategy
+# High probability overnight short setup
+
+strategy_id: "tt2-doji-day-one"
+name: "Doji Day One Short"
+source: "Trading Tickers 2"
+category: "short"
+description: >
+  Short stocks that gap up 40%+ on Day 1 but close below their open,
+  forming a doji or bearish candle. This pattern has an 84% historical
+  gap down rate the following day.
+
+keywords:
+  - "doji"
+  - "day one"
+  - "gap up"
+  - "close below open"
+  - "overnight"
+  - "bearish reversal"
+
+prerequisites:
+  - gain_pct_min: 40
+    description: "Stock must have gapped up at least 40%"
+  - close_below_open: true
+    description: "Must close below the opening price"
+  - day_of_move: 1
+    description: "First day of the move"
+  - has_doji_pattern: true
+    description: "Forms doji or similar reversal candle"
+
+setup_criteria:
+  - "40%+ gainer on Day 1"
+  - "Closes below opening price (red or doji candle)"
+  - "Long upper wick showing rejection"
+  - "Volume concentrated in morning, fades into close"
+  - "No after-hours news to continue momentum"
+
+entry_rules:
+  - trigger: "Short into close on Day 1"
+    confirmation: "Stock closing weak, no AH news"
+    timing: "Last 30 minutes of trading"
+
+  - trigger: "Short on gap down open Day 2"
+    confirmation: "If missed Day 1 entry"
+    timing: "Opening range"
+
+  - trigger: "Short on bounce to VWAP on Day 2"
+    confirmation: "Failed bounce, confirmation of weakness"
+
+exit_rules:
+  - type: "stop_loss"
+    condition: "Previous day high"
+    max_loss_pct: 12
+    description: "Stop at Day 1 high, hard stop at 12%"
+
+  - type: "profit_target"
+    condition: "Gap fill to previous day's close"
+    description: "First target is gap fill"
+
+  - type: "profit_target"
+    condition: "VWAP on Day 2"
+    description: "Cover into VWAP test"
+
+  - type: "trailing"
+    condition: "Trail below previous candle highs"
+    description: "Let it ride if strong fade"
+
+risk_management:
+  golden_rule: "Never add to losing position"
+  initial_size: "Small - overnight risk is higher"
+  max_overnight_exposure: "50% of normal size"
+  max_loss_pct: 12
+
+ideal_conditions:
+  - "No material news after hours"
+  - "Sector is weak"
+  - "Market is in distribution mode"
+  - "Stock has history of fading"
+  - "Low short interest (easy borrow)"
+
+avoid_when:
+  - "After-hours news breaks"
+  - "Stock continues to grind higher into close"
+  - "Very low float with high short interest"
+  - "Strong sector momentum"
+
+timeframes:
+  primary: "daily"
+  secondary: ["60m", "15m"]
+
+statistics:
+  gap_down_rate: 0.84
+  description: "84% of these setups gap down the next day"
+  typical_hold_time: "Overnight to 1-2 days"
+  win_rate_estimate: "70-75%"
+  risk_reward: "2:1 to 4:1"
+
+scan_criteria:
+  - "Gapped up 40%+ today"
+  - "Closing in bottom 25% of range"
+  - "Volume > 2x average"
+  - "Price > $1"
+  - "Close < Open"
+
+examples:
+  - symbol: "Example"
+    description: >
+      Stock gaps up 60% on news, trades to $8 high but closes at $5.50
+      (opened at $6). Next day gaps down to $4.50, fades to $3.50.
+      Short at close $5.50, cover at $4 = 27% gain overnight.

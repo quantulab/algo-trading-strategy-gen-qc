@@ -1,0 +1,131 @@
+# TT2 Bounce Short Strategy
+# Shorting failed bounces at key resistance
+
+strategy_id: "tt2-bounce-short"
+name: "Bounce Short"
+source: "Trading Tickers 2"
+category: "short"
+description: >
+  Short stocks that bounce into key resistance levels and fail.
+  Uses multi-timeframe analysis to identify high-probability
+  resistance zones where sellers are likely to step in.
+
+keywords:
+  - "bounce"
+  - "resistance"
+  - "failed rally"
+  - "multi-timeframe"
+  - "rejection"
+
+prerequisites:
+  - has_clear_resistance: true
+    description: "Must have identifiable resistance level"
+  - in_downtrend: true
+    description: "Overall trend should be down"
+  - bounce_to_resistance: true
+    description: "Stock must be bouncing into resistance"
+
+setup_criteria:
+  - "Stock in established downtrend"
+  - "Clear resistance level from multiple timeframes"
+  - "Bouncing on lower volume than the selloff"
+  - "Approaching resistance with exhaustion signs"
+  - "No positive catalyst to break resistance"
+
+resistance_types:
+  - type: "VWAP"
+    description: "Volume Weighted Average Price - key intraday level"
+    priority: 1
+
+  - type: "prior_support"
+    description: "Previous support now acting as resistance"
+    priority: 2
+
+  - type: "moving_average"
+    description: "20, 50, or 200 day MA"
+    priority: 3
+
+  - type: "prior_high"
+    description: "Previous day high or swing high"
+    priority: 4
+
+  - type: "gap_fill"
+    description: "Bottom of gap acting as resistance"
+    priority: 5
+
+entry_rules:
+  - trigger: "Short on rejection candle at resistance"
+    confirmation: "Red candle with upper wick at resistance"
+
+  - trigger: "Short on failed breakout above resistance"
+    confirmation: "Breaks above then reverses back below"
+
+  - trigger: "Short on lower high formation"
+    confirmation: "Makes lower high compared to previous bounce"
+
+exit_rules:
+  - type: "stop_loss"
+    condition: "Above resistance level"
+    buffer: "5-10 cents above level"
+    description: "Stop just above resistance"
+
+  - type: "stop_loss"
+    condition: "Break of pattern"
+    max_loss_pct: 12
+    description: "Hard stop at 12%"
+
+  - type: "profit_target"
+    condition: "Previous low"
+    description: "Target retest of recent lows"
+
+  - type: "profit_target"
+    condition: "Support level below"
+    description: "Next support zone"
+
+risk_management:
+  golden_rule: "Never add to losing position"
+  entry_precision: "Wait for confirmation, don't anticipate"
+  position_size: "Based on distance to stop above resistance"
+
+multi_timeframe_confluence:
+  - timeframe: "daily"
+    look_for: "Overall trend direction, major support/resistance"
+
+  - timeframe: "60m"
+    look_for: "Swing structure, intermediate levels"
+
+  - timeframe: "15m"
+    look_for: "Entry timing, momentum divergences"
+
+  - timeframe: "5m"
+    look_for: "Precise entry, rejection patterns"
+
+ideal_conditions:
+  - "Multiple resistance levels converging"
+  - "Bearish divergence on RSI"
+  - "Volume declining on bounce"
+  - "Market or sector weak"
+  - "Prior breakdown from this level"
+
+avoid_when:
+  - "Strong volume on bounce"
+  - "Positive news or catalyst"
+  - "Short squeeze conditions"
+  - "Only one timeframe shows resistance"
+
+timeframes:
+  primary: "15m"
+  secondary: ["5m", "60m", "daily"]
+
+statistics:
+  typical_hold_time: "1-4 hours"
+  win_rate_estimate: "55-60%"
+  risk_reward: "2:1 to 3:1"
+  best_market: "Bearish or choppy market"
+
+examples:
+  - symbol: "Example"
+    description: >
+      Stock sold off from $10 to $6 over 3 days. Bounces to $7.50
+      which is prior support, 20 MA, and VWAP all converging.
+      Short on rejection at $7.45, stop $7.65, target $6.50.

@@ -1,0 +1,138 @@
+# TT2 Daily Resistance Short Strategy
+# Shorting at major daily chart resistance levels
+
+strategy_id: "tt2-daily-resistance-short"
+name: "Daily Resistance Short"
+source: "Trading Tickers 2"
+category: "short"
+description: >
+  Short stocks that approach major resistance on the daily chart.
+  These are swing trade setups where you identify key levels from
+  the daily chart and trade the rejection on intraday timeframes.
+
+keywords:
+  - "daily resistance"
+  - "swing short"
+  - "rejection"
+  - "supply zone"
+  - "overhead resistance"
+
+prerequisites:
+  - has_daily_resistance: true
+    description: "Clear resistance on daily chart"
+  - approaching_resistance: true
+    description: "Price is within 5-10% of resistance"
+  - not_fresh_breakout: true
+    description: "Not breaking out to new highs"
+
+setup_criteria:
+  - "Clear resistance on daily chart (multiple touches)"
+  - "Stock approaching or testing resistance"
+  - "No strong catalyst to break through"
+  - "Showing signs of slowing momentum"
+  - "Volume declining as it approaches resistance"
+
+resistance_identification:
+  - type: "horizontal"
+    description: "Prior swing highs, multiple touches"
+    strength: "Strongest"
+
+  - type: "trendline"
+    description: "Descending trendline from highs"
+    strength: "Strong"
+
+  - type: "moving_average"
+    description: "50 or 200 day MA"
+    strength: "Strong"
+
+  - type: "fibonacci"
+    description: "61.8% or 78.6% retracement"
+    strength: "Moderate"
+
+  - type: "gap"
+    description: "Unfilled gap above acting as resistance"
+    strength: "Strong"
+
+entry_rules:
+  - trigger: "Short on daily rejection candle"
+    confirmation: "Upper wick at resistance, red close"
+    timing: "End of day or next morning"
+
+  - trigger: "Short on intraday rejection at daily level"
+    confirmation: "Approaches daily resistance, reverses"
+    timing: "Intraday"
+
+  - trigger: "Short on failed breakout above resistance"
+    confirmation: "Breaks above then reverses same day"
+
+exit_rules:
+  - type: "stop_loss"
+    condition: "Daily close above resistance"
+    description: "If it closes above resistance, exit"
+
+  - type: "stop_loss"
+    condition: "Significant break above with volume"
+    description: "Early exit if clearly breaking out"
+
+  - type: "stop_loss"
+    max_loss_pct: 12
+    description: "Hard stop at 12%"
+
+  - type: "profit_target"
+    condition: "Next daily support"
+    description: "Target next support on daily"
+
+  - type: "profit_target"
+    condition: "50% of recent range"
+    description: "Minimum target"
+
+risk_management:
+  golden_rule: "Never add to losing position"
+  stop_placement: "Above daily resistance level"
+  buffer: "2-3% above resistance"
+  position_size: "Swing trade size (smaller than day trade)"
+
+ideal_conditions:
+  - "Multiple resistance confluences"
+  - "Bearish market environment"
+  - "Stock has rejected this level before"
+  - "Declining volume on approach"
+  - "Bearish divergence on indicators"
+
+avoid_when:
+  - "Strong sector/market momentum"
+  - "Major positive catalyst"
+  - "Stock in strong uptrend making new highs"
+  - "Extremely high short interest"
+
+timeframes:
+  primary: "daily"
+  secondary: ["4h", "60m", "15m"]
+
+position_management:
+  hold_time: "1-5 days typically"
+  scaling_out:
+    - at: "First support (25-33%)"
+    - at: "Second support (25-33%)"
+    - at: "Final target (remainder)"
+
+statistics:
+  typical_hold_time: "2-5 days"
+  win_rate_estimate: "50-55%"
+  risk_reward: "2:1 to 4:1"
+  best_market: "Choppy or bearish market"
+
+daily_chart_patterns:
+  - "Double top at resistance"
+  - "Lower highs approaching resistance"
+  - "Bearish engulfing at resistance"
+  - "Evening star at resistance"
+  - "Rising wedge into resistance"
+
+examples:
+  - symbol: "Example"
+    description: >
+      Stock has clear resistance at $15 (tested 3 times in past
+      2 months). Rallies from $10 to $14.80, showing slowing
+      momentum. Short at $14.75 with stop at $15.50. Target $12
+      (previous support). Risk $0.75, reward $2.75 = 3.7:1.

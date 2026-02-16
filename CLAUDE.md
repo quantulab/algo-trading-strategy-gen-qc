@@ -26,6 +26,18 @@ uv run python main.py --interactive
 
 # With options
 uv run python main.py "Mean reversion on forex" --asset forex --timeframe 1h --framework vectorbt
+
+# List available TT2 strategy templates
+uv run python main.py --list-strategies
+
+# Use a TT2 strategy template
+uv run python main.py --strategy tt2-doji-day-one "MULN gapped up 50%, closed red"
+
+# Use custom pipeline config
+uv run python main.py --pipeline-config config/my-pipeline.yaml "strategy idea"
+
+# Use original v1 orchestrator
+uv run python main.py --use-v1 "strategy idea"
 ```
 
 ## Architecture
@@ -54,18 +66,28 @@ The system processes input through 10 sequential stages:
 ```
 src/
 ├── models/
-│   └── schemas.py          # Trading-specific Pydantic models
+│   ├── schemas.py          # Trading-specific Pydantic models
+│   └── pipeline_config.py  # Modular pipeline configuration models
 ├── agents/
 │   └── base.py             # Base agent class
 ├── pipeline/
-│   ├── orchestrator.py     # Main TradingStrategyOrchestrator
-│   └── runner.py           # Pipeline utilities
+│   ├── orchestrator.py     # Original TradingStrategyOrchestrator (v1)
+│   ├── orchestrator_v2.py  # Modular orchestrator with YAML config
+│   └── stage_executor.py   # Multi-node stage execution
+├── knowledge/
+│   ├── loader.py           # Strategy knowledge base loader
+│   ├── strategies/tt2/     # TT2 strategy templates (YAML)
+│   └── algo-trading-knowledge/  # Symlink to external knowledge base
 ├── templates/
 │   ├── strategy-ideation-agent.md
-│   ├── market-context-agent.md
-│   ├── code-generation-agent.md
+│   ├── tt2-strategy-matcher-agent.md
+│   ├── dilution-analysis-agent.md
 │   └── ... (other agent templates)
 └── utils/
+config/
+└── pipeline.yaml           # Default pipeline configuration
+docs/
+└── MODULAR_PIPELINE.md     # Comprehensive pipeline documentation
 ```
 
 ### Key Data Models
@@ -92,6 +114,67 @@ BacktestMetrics        # Sharpe, drawdown, win rate, etc.
 - **Backtrader** - Event-driven backtesting
 - **Zipline** - Quantopian-style
 - **Custom** - Framework-agnostic code
+
+### Modular Pipeline (v2)
+
+The pipeline uses a YAML-driven plug-and-play architecture:
+
+- **Up to 10 nodes per stage** - Run multiple agents in parallel
+- **4 execution modes** - `sequential`, `parallel`, `conditional`, `ensemble`
+- **5 aggregation strategies** - `merge`, `synthesis`, `voting`, `weighted_voting`, `select_first`
+- **Conditional nodes** - Enable/disable based on runtime conditions
+
+See `docs/MODULAR_PIPELINE.md` for complete documentation.
+
+### TT2 Strategy Templates
+
+Tim Grittani's Trading Tickers 2 strategies are codified as templates:
+
+**Shorts:**
+- `tt2-frontside-short` - Day 2+ multi-day runners
+- `tt2-doji-day-one` - 40%+ gapper closing below open (84% gap down rate)
+- `tt2-bounce-short` - Failed bounce into resistance
+- `tt2-overextended-gap-down` - Gap down from extended stock
+- `tt2-daily-resistance-short` - Daily chart resistance rejection
+
+**Longs:**
+- `tt2-reversal-long` - 300%+ runner after first red day
+- `tt2-afternoon-breakout` - 60min consolidation breakout
+- `tt2-multi-day-breakout` - 3+ day base breakout
+
+**Risk Rules (Golden Rule):**
+- Never add to a losing position
+- 12% max loss per trade
+- Position size based on chart-defined stop distance
+
+### Knowledge Base
+
+The knowledge base at `src/knowledge/` contains:
+- **TT2 Strategies** (`strategies/tt2/`) - YAML strategy templates
+- **Algo Trading Knowledge** (`algo-trading-knowledge/`) - External knowledge base with:
+  - Books on ML for finance, algorithmic trading
+  - Analysis notebooks and research
+  - Domain knowledge documentation
+
+## Swapping Pipeline Elements
+
+To customize the pipeline, edit `config/pipeline.yaml`:
+
+```yaml
+# Add a new node to research stage
+stages:
+  - stage_id: 3
+    name: "research"
+    execution_mode: "parallel"
+    nodes:
+      - node_id: "market-research"
+        template: "market-research-agent"
+      - node_id: "my-custom-research"   # Add new node
+        template: "my-custom-agent"
+        enabled: true
+```
+
+To create a custom agent, add a template to `src/templates/my-custom-agent.md`.
 
 ## Usage Example
 

@@ -1,0 +1,113 @@
+# TT2 Reversal Long Strategy
+# Buying big runners after their first red day
+
+strategy_id: "tt2-reversal-long"
+name: "Reversal Long"
+source: "Trading Tickers 2"
+category: "long"
+description: >
+  Buy stocks that have run 300%+ and just had their first red day.
+  Enter on the break of the initial morning high on day 2 of
+  the pullback. These often see continuation as dip buyers step in.
+
+keywords:
+  - "reversal"
+  - "first red day"
+  - "300% runner"
+  - "dip buy"
+  - "continuation"
+
+prerequisites:
+  - previous_run_pct_min: 300
+    description: "Stock must have run at least 300%"
+  - first_red_day: true
+    description: "Just had first red day after the run"
+  - held_key_support: true
+    description: "Held above key support level"
+
+setup_criteria:
+  - "Stock ran 300%+ in recent move"
+  - "Just had first red day (profit taking)"
+  - "Still above key support (VWAP, moving averages)"
+  - "Volume on pullback day was lower than run days"
+  - "No negative news causing the pullback"
+
+entry_rules:
+  - trigger: "Buy on break of initial high next morning"
+    confirmation: "After first red day, next day morning high break"
+    timing: "First 30-60 minutes"
+
+  - trigger: "Buy on hold of key support level"
+    confirmation: "Tests and holds VWAP or prior day low"
+    timing: "After morning dip"
+
+  - trigger: "Buy on higher low formation"
+    confirmation: "Makes higher low compared to pullback"
+
+exit_rules:
+  - type: "stop_loss"
+    condition: "Below red day low"
+    description: "Stop below the pullback day's low"
+
+  - type: "stop_loss"
+    condition: "Break of key support"
+    description: "If key support breaks, exit"
+
+  - type: "profit_target"
+    condition: "Previous high test"
+    description: "First target is retest of highs"
+
+  - type: "trailing"
+    condition: "Trail with 20 EMA on 15min"
+    description: "Use moving average as trailing stop"
+
+risk_management:
+  golden_rule: "Never add to losing position"
+  initial_size: "Moderate - high reward potential"
+  stop_placement: "Below red day low or key support"
+  quick_loss_acceptance: "If it fails, exit quickly"
+
+psychology:
+  - "Buyers who missed the run will buy the dip"
+  - "Shorts will cover into the bounce"
+  - "First red day is often profit taking, not reversal"
+  - "Don't chase - wait for the setup"
+
+ideal_conditions:
+  - "Run was on fundamental catalyst (not just pump)"
+  - "Red day was on lower volume"
+  - "Held above VWAP or key support"
+  - "Market/sector supportive"
+  - "Float is still relatively low"
+
+avoid_when:
+  - "Pullback was on high volume"
+  - "Negative news driving pullback"
+  - "Broke below key support"
+  - "Run was pure hype with no substance"
+  - "Dilution announced"
+
+timeframes:
+  primary: "15m"
+  secondary: ["5m", "60m", "daily"]
+
+key_levels_to_watch:
+  - "VWAP"
+  - "Prior day low"
+  - "Prior day close"
+  - "Major moving averages"
+  - "Round numbers"
+
+statistics:
+  typical_hold_time: "1-3 hours to 1-2 days"
+  win_rate_estimate: "50-55%"
+  risk_reward: "2:1 to 5:1"
+  best_market: "Bull market with active small-caps"
+
+examples:
+  - symbol: "Example"
+    description: >
+      Stock ran from $2 to $10 over 4 days (400% run). Day 5 pulls
+      back to $8, closes at $8.50 (first red day). Day 6 opens at
+      $8.25, dips to $8, then breaks above $8.75 (morning high).
+      Buy at $8.80, stop at $7.90 (below red day low), target $10+.

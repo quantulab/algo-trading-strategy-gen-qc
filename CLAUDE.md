@@ -10,7 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Strategy Generator is a multi-agent pipeline that transforms a raw idea or sentence into a comprehensive, execution-ready strategy. The system uses a coordinator/dispatcher pattern where a central orchestrator routes work to specialized agents.
+Trading Strategy Generator is a multi-agent pipeline that transforms raw algorithmic trading ideas into complete, backtestable strategies with executable Python code. The system uses a coordinator/dispatcher pattern where a central orchestrator routes work to specialized trading-focused agents.
 
 ## Commands
 
@@ -18,123 +18,119 @@ Strategy Generator is a multi-agent pipeline that transforms a raw idea or sente
 # Install dependencies
 uv sync
 
-# Run the pipeline with an idea
-uv run python main.py "Build a SaaS product for freelance designers"
+# Run with a strategy idea
+uv run python main.py "Momentum strategy on crypto using RSI and MACD"
 
-# Run in interactive mode
+# Interactive mode
 uv run python main.py --interactive
 
-# Run from file
-uv run python main.py --file idea.txt
-
 # With options
-uv run python main.py "Your idea" --type product --depth deep --output ./my-output
+uv run python main.py "Mean reversion on forex" --asset forex --timeframe 1h --framework vectorbt
 ```
 
 ## Architecture
-
-### Directory Structure
-
-```
-src/
-├── __init__.py
-├── models/
-│   ├── __init__.py
-│   └── schemas.py          # Pydantic models for all agent I/O
-├── agents/
-│   ├── __init__.py
-│   ├── base.py             # BaseAgent class
-│   ├── idea_normalization.py
-│   ├── context_enrichment.py
-│   ├── domain_research.py
-│   ├── audience_persona.py
-│   ├── competitor_analogue.py
-│   ├── constraints_reality.py
-│   ├── strategic_options.py
-│   ├── evaluation_tradeoff.py
-│   ├── strategy_synthesis.py
-│   ├── execution_roadmap.py
-│   ├── risk_failure.py
-│   ├── validation_coherence.py
-│   └── packaging_export.py
-├── pipeline/
-│   ├── __init__.py
-│   ├── orchestrator.py     # Main StrategyOrchestrator class
-│   └── runner.py           # Pipeline runner utilities
-├── templates/
-│   └── *.md                # Agent prompt templates (14 files)
-└── utils/
-    └── __init__.py
-```
 
 ### Pipeline Stages
 
 The system processes input through 10 sequential stages:
 
-1. **Input Normalization & Intent Detection** - Transform messy input into structured problem statement
-2. **Context & Constraints Enrichment** - Clarify missing context, infer defaults
-3. **Research & Insight Generation** - Parallel agents for domain research, personas, competitors, feasibility
-4. **Strategic Options Generation** - Produce 3-5 distinct strategy theses
-5. **Evaluation & Trade-off Analysis** - Score and compare candidates
-6. **Strategy Synthesis** - Create coherent strategy narrative
-7. **Plan Breakdown** - Generate roadmap, milestones, KPIs
-8. **Risk & Failure Mode Assessment** - Identify risks, propose mitigations
-9. **Validation & Coherence Check** - Check consistency, flag issues
-10. **Packaging & Export** - Output as JSON, PRD, markdown, or slides
+1. **Strategy Ideation** - Parse idea, identify strategy family, asset class, timeframe
+2. **Market Context** - Analyze regime, liquidity, execution considerations
+3. **Research (parallel)**:
+   - Market Research - Academic papers, historical patterns
+   - Strategy Archetypes - Match to known strategy templates
+   - Similar Strategies - Find comparable strategies
+   - Feasibility Assessment - Capital, infrastructure needs
+4. **Strategy Variants** - Generate 3-5 distinct strategy variations
+5. **Evaluation** - Score variants on expected Sharpe, drawdown, etc.
+6. **Strategy Specification** - Full trading rules, entry/exit, position sizing
+7. **Implementation Plan** - Code architecture, module design
+8. **Risk Assessment** - Position, portfolio, market risks
+9. **Validation** - Check for overfitting, lookahead bias
+10. **Code Generation** - Produce executable Python code
 
-### Agent Inventory
+### Directory Structure
 
-| Stage | Agent | File | Purpose |
-|-------|-------|------|---------|
-| 0 | Strategy Orchestrator | `pipeline/orchestrator.py` | Central coordinator |
-| 1 | Idea Normalization | `agents/idea_normalization.py` | Parse and normalize raw input |
-| 2 | Context Enrichment | `agents/context_enrichment.py` | Fill gaps, infer defaults |
-| 3 | Domain Research | `agents/domain_research.py` | Market landscape, trends |
-| 3 | Audience & Persona | `agents/audience_persona.py` | Personas, JTBD, triggers |
-| 3 | Competitor & Analogue | `agents/competitor_analogue.py` | Competitive analysis |
-| 3 | Constraints Reality | `agents/constraints_reality.py` | Feasibility assessment |
-| 4 | Strategic Options | `agents/strategic_options.py` | Generate strategy options |
-| 5 | Evaluation & Trade-off | `agents/evaluation_tradeoff.py` | Score and rank options |
-| 6 | Strategy Synthesis | `agents/strategy_synthesis.py` | Create strategy document |
-| 7 | Execution Roadmap | `agents/execution_roadmap.py` | Phases, milestones, KPIs |
-| 8 | Risk & Failure Mode | `agents/risk_failure.py` | Risk assessment |
-| 9 | Validation & Coherence | `agents/validation_coherence.py` | QA layer |
-| 10 | Packaging & Export | `agents/packaging_export.py` | Multi-format output |
+```
+src/
+├── models/
+│   └── schemas.py          # Trading-specific Pydantic models
+├── agents/
+│   └── base.py             # Base agent class
+├── pipeline/
+│   ├── orchestrator.py     # Main TradingStrategyOrchestrator
+│   └── runner.py           # Pipeline utilities
+├── templates/
+│   ├── strategy-ideation-agent.md
+│   ├── market-context-agent.md
+│   ├── code-generation-agent.md
+│   └── ... (other agent templates)
+└── utils/
+```
 
-### Design Principles
+### Key Data Models
 
-- Use strict JSON schemas (Pydantic models) for all agent handoffs
-- Research agents (Stage 3) run in parallel, then merge results
-- Each agent has explicit I/O contracts for composability and debugging
-- Agent templates in `src/templates/` define prompts and structure
-- Pipeline state is tracked throughout for observability
+```python
+# Asset classes
+AssetClass: equities | crypto | forex | futures
 
-## Key Files
+# Strategy families
+StrategyFamily: momentum | mean_reversion | trend_following | breakout | stat_arb | volatility | ml_based
 
-- `main.py` - CLI entry point
-- `src/pipeline/orchestrator.py` - Main orchestration logic
-- `src/models/schemas.py` - All Pydantic schemas
-- `src/agents/base.py` - Base agent class with common functionality
-- `src/templates/*.md` - Agent prompt templates
+# Timeframes
+Timeframe: 1m | 5m | 15m | 1h | 4h | 1d | 1w
+
+# Key outputs
+StrategySpecification  # Full trading rules
+CodeOutput             # Generated Python code
+BacktestMetrics        # Sharpe, drawdown, win rate, etc.
+```
+
+### Target Frameworks
+
+- **VectorBT** (default) - Fast vectorized backtesting
+- **Backtrader** - Event-driven backtesting
+- **Zipline** - Quantopian-style
+- **Custom** - Framework-agnostic code
 
 ## Usage Example
 
 ```python
-from src.pipeline import run_pipeline
-from src.models import PipelineConfig, Depth
+from src.pipeline.orchestrator import TradingStrategyOrchestrator
+from src.models import PipelineConfig, RawIdea, AssetClass, Timeframe
 
 # Simple usage
-state = await run_pipeline("Build a SaaS for freelance designers")
+orchestrator = TradingStrategyOrchestrator()
+state = await orchestrator.run("RSI divergence strategy on BTC/USD 4H")
 
 # With configuration
 config = PipelineConfig(
+    target_framework="vectorbt",
     depth=Depth.DEEP,
-    parallelization="aggressive",
-    model="claude-sonnet-4-20250514",
 )
-state = await run_pipeline(idea, config=config, output_dir="./output")
+idea = RawIdea(
+    idea_text="Momentum strategy with volume confirmation",
+    asset_class=AssetClass.CRYPTO,
+    timeframe=Timeframe.H4,
+)
+state = await orchestrator.run(idea)
 
 # Access outputs
-print(state.strategy_document.executive_summary)
-print(state.packaged_outputs.markdown_document)
+print(state.strategy_spec.name)
+print(state.code_output.strategy_code.content)
+```
+
+## Output Structure
+
+```
+output/strategy_YYYYMMDD_HHMMSS/
+├── pipeline_state.json      # Full pipeline state
+├── strategy_spec.json       # Strategy specification
+└── code/
+    ├── strategy.py          # Main strategy class
+    ├── indicators.py        # Technical indicators
+    ├── signals.py           # Signal generation
+    ├── risk.py              # Position sizing/risk
+    ├── backtest.py          # Backtest harness
+    └── README.md            # Usage documentation
 ```

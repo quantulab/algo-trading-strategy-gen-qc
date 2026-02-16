@@ -151,10 +151,32 @@ Tim Grittani's Trading Tickers 2 strategies are codified as templates:
 
 The knowledge base at `src/knowledge/` contains:
 - **TT2 Strategies** (`strategies/tt2/`) - YAML strategy templates
+- **Strategy Templates** (`strategies/`) - Categorized strategy YAML files:
+  - `low-cap/` - Low-cap momentum, parabolic shorts, float rotation
+  - `mid-cap/` - Relative weakness, momentum factor strategies
+  - `large-cap/` - Pairs cointegration, multi-factor strategies
+  - `options/` - VRP harvesting, iron condor, gamma scalping
+  - `systematic/` - Trend following, mean reversion, regime detection
+  - `ml-based/` - LSTM prediction, XGBoost factor timing
 - **Algo Trading Knowledge** (`algo-trading-knowledge/`) - External knowledge base with:
   - Books on ML for finance, algorithmic trading
   - Analysis notebooks and research
   - Domain knowledge documentation
+
+### External References
+
+- **QuantConnect Lean** (`/Users/nvega/Documents/src/algo/quantconnect/Lean`) - Open-source algorithmic trading engine:
+  - C# implementation of backtesting and live trading
+  - Reference for strategy patterns, indicators, and execution
+  - Universe selection, alpha models, risk management patterns
+  - Use as reference for code generation targeting QuantConnect
+
+### QuantConnect Code Generation
+
+- **QC Templates** (`src/qc/`) - QuantConnect strategy generation:
+  - `comprehensive_strategy_template.py` - Full strategy with all elements
+  - `QUANTCONNECT_LEAN_SPECIFICATION.md` - Complete framework specification
+  - Use specification for generating QuantConnect algorithms
 
 ## Swapping Pipeline Elements
 

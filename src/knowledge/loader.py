@@ -47,7 +47,35 @@ class StrategyKnowledgeBase:
         if tt2_path.exists():
             self._load_tt2_strategies(tt2_path)
 
+        # Load market-cap-based strategies
+        for cap_type in ["low-cap", "mid-cap", "large-cap"]:
+            cap_path = self.base_path / cap_type
+            if cap_path.exists():
+                self._load_cap_strategies(cap_path, cap_type)
+
+        # Load category-based strategies (options, systematic, ml-based)
+        for category in ["options", "systematic", "ml-based"]:
+            category_path = self.base_path / category
+            if category_path.exists():
+                self._load_category_strategies(category_path, category)
+
         self._loaded = True
+
+    def _load_category_strategies(self, category_path: Path, category: str) -> None:
+        """Load strategies from category-based directories."""
+        if not category_path.exists():
+            return
+
+        # Load index
+        index_path = category_path / "index.yaml"
+        if index_path.exists():
+            with open(index_path) as f:
+                self._index[category] = yaml.safe_load(f) or {}
+
+        # Load all strategy files in directory
+        for yaml_file in category_path.glob("*.yaml"):
+            if yaml_file.name != "index.yaml":
+                self._load_strategy_file(yaml_file)
 
     def _load_tt2_strategies(self, tt2_path: Path) -> None:
         """Load TT2 strategies from the tt2 directory."""
@@ -55,7 +83,7 @@ class StrategyKnowledgeBase:
         index_path = tt2_path / "index.yaml"
         if index_path.exists():
             with open(index_path) as f:
-                self._index = yaml.safe_load(f) or {}
+                self._index["tt2"] = yaml.safe_load(f) or {}
 
         # Load risk management
         risk_path = tt2_path / "risk-management.yaml"
@@ -69,6 +97,22 @@ class StrategyKnowledgeBase:
             if category_path.exists():
                 for yaml_file in category_path.glob("*.yaml"):
                     self._load_strategy_file(yaml_file)
+
+    def _load_cap_strategies(self, cap_path: Path, cap_type: str) -> None:
+        """Load strategies from market-cap-based directories."""
+        if not cap_path.exists():
+            return
+
+        # Load index
+        index_path = cap_path / "index.yaml"
+        if index_path.exists():
+            with open(index_path) as f:
+                self._index[cap_type] = yaml.safe_load(f) or {}
+
+        # Load all strategy files in directory
+        for yaml_file in cap_path.glob("*.yaml"):
+            if yaml_file.name != "index.yaml":
+                self._load_strategy_file(yaml_file)
 
     def _load_strategy_file(self, file_path: Path) -> None:
         """Load a single strategy YAML file."""

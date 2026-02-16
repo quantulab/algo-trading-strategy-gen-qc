@@ -112,6 +112,25 @@ def parse_args() -> argparse.Namespace:
         help="Use original orchestrator v1",
     )
 
+    # Judge Configuration (enabled by default)
+    parser.add_argument(
+        "--disable-judge",
+        action="store_true",
+        help="Disable judge evaluation (judge is enabled by default)",
+    )
+    parser.add_argument(
+        "--judge-threshold",
+        type=int,
+        default=75,
+        help="Score threshold for judge to pass (0-100, default: 75)",
+    )
+    parser.add_argument(
+        "--judge-retries",
+        type=int,
+        default=3,
+        help="Max retry attempts for judge failures (default: 3)",
+    )
+
     # Output
     parser.add_argument(
         "--output", "-o", type=Path, default=Path("./output"), help="Output directory"
@@ -126,7 +145,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def list_tt2_strategies() -> None:
-    """List available TT2 strategy templates."""
+    """List available strategy templates."""
     from src.knowledge import StrategyKnowledgeBase
 
     kb = StrategyKnowledgeBase()
@@ -134,58 +153,61 @@ def list_tt2_strategies() -> None:
 
     console.print(
         Panel(
-            "[bold]Trading Tickers 2 (TT2) Strategy Templates[/bold]\n\n"
-            "These strategy templates from Tim Grittani's methodology can be used\n"
+            "[bold]Strategy Templates[/bold]\n\n"
+            "Available strategy templates from various sources that can be used\n"
             "with the --strategy flag to guide strategy generation.",
             title="📚 Available Strategies",
         )
     )
 
-    # Shorts table
-    shorts = kb.get_strategies_by_category("short")
-    if shorts:
-        table = Table(title="Short Strategies", show_header=True)
+    # Helper to print a category table
+    def print_category_table(title: str, strategies: list, show_refs: bool = False):
+        if not strategies:
+            return
+        table = Table(title=title, show_header=True)
         table.add_column("Strategy ID", style="cyan")
         table.add_column("Name", style="green")
+        if show_refs:
+            table.add_column("Source", style="dim")
         table.add_column("Description")
 
-        for s in shorts:
-            desc = s.get("description", "")[:60] + "..." if len(s.get("description", "")) > 60 else s.get("description", "")
-            table.add_row(s["strategy_id"], s["name"], desc)
+        for s in strategies:
+            desc = s.get("description", "")
+            desc = desc[:55] + "..." if len(desc) > 55 else desc
+            if show_refs:
+                refs = s.get("references", {}).get("books", [])
+                source = refs[0].get("title", s.get("source", ""))[:20] if refs else s.get("source", "")[:20]
+                table.add_row(s["strategy_id"], s["name"], source, desc)
+            else:
+                table.add_row(s["strategy_id"], s["name"], desc)
 
         console.print(table)
         console.print()
 
-    # Longs table
-    longs = kb.get_strategies_by_category("long")
-    if longs:
-        table = Table(title="Long Strategies", show_header=True)
-        table.add_column("Strategy ID", style="cyan")
-        table.add_column("Name", style="green")
-        table.add_column("Description")
+    # TT2 Strategies
+    console.print("[bold yellow]TT2 (Trading Tickers 2)[/bold yellow]")
+    shorts = [s for s in kb.get_strategies_by_category("short") if s["strategy_id"].startswith("tt2-")]
+    longs = [s for s in kb.get_strategies_by_category("long") if s["strategy_id"].startswith("tt2-")]
+    print_category_table("TT2 Short Strategies", shorts)
+    print_category_table("TT2 Long Strategies", longs)
+    print_category_table("TT2 Fundamentals", kb.get_strategies_by_category("fundamentals"))
 
-        for s in longs:
-            desc = s.get("description", "")[:60] + "..." if len(s.get("description", "")) > 60 else s.get("description", "")
-            table.add_row(s["strategy_id"], s["name"], desc)
+    # Low Cap Strategies
+    console.print("[bold yellow]Low Cap Strategies (< $300M)[/bold yellow]")
+    low_cap = [s for s in kb.get_all_strategies().values() if s["strategy_id"].startswith("low-cap-")]
+    print_category_table("Low Cap", low_cap, show_refs=True)
 
-        console.print(table)
-        console.print()
+    # Mid Cap Strategies
+    console.print("[bold yellow]Mid Cap Strategies ($300M - $10B)[/bold yellow]")
+    mid_cap = [s for s in kb.get_all_strategies().values() if s["strategy_id"].startswith("mid-cap-")]
+    print_category_table("Mid Cap", mid_cap, show_refs=True)
 
-    # Fundamentals table
-    fundamentals = kb.get_strategies_by_category("fundamentals")
-    if fundamentals:
-        table = Table(title="Fundamental Analysis", show_header=True)
-        table.add_column("Strategy ID", style="cyan")
-        table.add_column("Name", style="green")
-        table.add_column("Description")
+    # Large Cap Strategies
+    console.print("[bold yellow]Large Cap Strategies (> $10B)[/bold yellow]")
+    large_cap = [s for s in kb.get_all_strategies().values() if s["strategy_id"].startswith("large-cap-")]
+    print_category_table("Large Cap", large_cap, show_refs=True)
 
-        for s in fundamentals:
-            desc = s.get("description", "")[:60] + "..." if len(s.get("description", "")) > 60 else s.get("description", "")
-            table.add_row(s["strategy_id"], s["name"], desc)
-
-        console.print(table)
-
-    console.print("\n[dim]Usage: uv run python main.py --strategy <strategy_id> \"your idea\"[/dim]")
+    console.print("[dim]Usage: uv run python main.py --strategy <strategy_id> \"your idea\"[/dim]")
 
 
 def get_idea_interactive() -> tuple[RawIdea, str | None]:
@@ -368,6 +390,9 @@ async def main() -> int:
                 config=config,
                 pipeline_config_path=args.pipeline_config,
                 knowledge_base=knowledge_base,
+                enable_judge=not args.disable_judge,  # Enabled by default
+                judge_threshold=args.judge_threshold,
+                judge_max_retries=args.judge_retries,
             )
             state = await orchestrator.run(raw_idea, strategy_template=strategy_template)
 

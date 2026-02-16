@@ -1,0 +1,229 @@
+# Moving Average Trend Following Strategy
+# Classic trend following using moving average crossovers
+
+strategy_id: "systematic-trend-following-ma"
+name: "Moving Average Trend Following"
+source: "ML for Algorithmic Trading (Jansen) + STRATEGY_BUILDING_BLOCKS"
+category: "trend_following"
+asset_class: "multi_asset"
+description: >
+  Systematic trend following strategy using moving average crossovers
+  to identify and ride trends. Combines multiple timeframe analysis
+  with position sizing based on volatility.
+
+references:
+  books:
+    - title: "Machine Learning for Algorithmic Trading"
+      author: "Stefan Jansen"
+      chapter: "Chapter 4: Financial Feature Engineering"
+      concept: "Moving average signal construction"
+
+    - title: "Quantitative Trading"
+      author: "Ernest P. Chan"
+      chapter: "Chapter 7"
+      concept: "Momentum vs mean reversion identification"
+
+    - title: "Advances in Financial Machine Learning"
+      author: "Marcos Lopez de Prado"
+      chapter: "Chapter 3: Labels"
+      concept: "Triple barrier method for trend signals"
+
+  academic:
+    - author: "Jegadeesh and Titman (1993)"
+      title: "Returns to Buying Winners and Selling Losers"
+      concept: "Momentum effect foundation"
+
+    - author: "Asness, Moskowitz, and Pedersen (2013)"
+      title: "Value and Momentum Everywhere"
+      concept: "Cross-asset momentum"
+
+keywords:
+  - "trend following"
+  - "moving average"
+  - "momentum"
+  - "crossover"
+  - "golden cross"
+  - "death cross"
+
+prerequisites:
+  - trend_strength_min: true
+    description: "ADX > 20 indicating trending market"
+  - avg_daily_volume_min: 1000000
+    description: "Minimum liquidity"
+  - correlation_to_benchmark_min: -0.5
+    description: "Diversification benefit"
+
+indicator_parameters:
+  fast_ma:
+    type: "EMA"
+    period: 20
+    description: "20-day exponential moving average"
+
+  slow_ma:
+    type: "EMA"
+    period: 50
+    description: "50-day exponential moving average"
+
+  trend_ma:
+    type: "SMA"
+    period: 200
+    description: "200-day for long-term trend"
+
+  atr:
+    period: 14
+    description: "14-day ATR for volatility"
+
+setup_criteria:
+  - "Calculate 20, 50, 200-day moving averages"
+  - "Calculate 14-day ATR for position sizing"
+  - "Check ADX > 20 for trend strength"
+  - "Confirm volume supporting the trend"
+  - "Check correlation to other positions"
+
+entry_rules:
+  - trigger: "Fast MA (20) crosses above Slow MA (50)"
+    confirmation: "Price above 200-day MA (bullish regime)"
+    action: "Enter long position"
+    position_size: "Volatility adjusted (1% risk / ATR)"
+    reference: "Golden cross signal"
+
+  - trigger: "Fast MA (20) crosses below Slow MA (50)"
+    confirmation: "Price below 200-day MA (bearish regime)"
+    action: "Enter short position"
+    position_size: "Volatility adjusted"
+    reference: "Death cross signal"
+
+  - trigger: "Price breaks 20-day high with volume"
+    confirmation: "All MAs aligned (20 > 50 > 200)"
+    action: "Trend continuation entry"
+    reference: "Breakout confirmation"
+
+exit_rules:
+  - type: "crossover_exit"
+    condition: "Fast MA crosses back through Slow MA"
+    description: "Exit on reverse crossover"
+
+  - type: "trailing_stop"
+    condition: "2x ATR trailing stop"
+    description: "Protect profits while letting winners run"
+    reference: "ATR-based trailing stop"
+
+  - type: "regime_exit"
+    condition: "Price crosses 200-day MA against position"
+    description: "Exit if long-term trend reverses"
+
+  - type: "stop_loss"
+    condition: "3x ATR from entry"
+    max_loss_pct: 8
+
+position_sizing:
+  method: "Volatility targeting"
+  formula: "Position Size = (Account * Risk%) / ATR"
+  target_volatility: 0.15
+  max_position_pct: 10.0
+  reference: "Jansen - volatility-based sizing"
+
+multi_timeframe:
+  weekly:
+    purpose: "Determine long-term trend direction"
+    signal: "Price vs 40-week MA"
+
+  daily:
+    purpose: "Entry timing"
+    signal: "20/50 MA crossover"
+
+  four_hour:
+    purpose: "Fine-tune entry"
+    signal: "Pullback to 20-day MA"
+
+risk_management:
+  max_position_pct: 10.0
+  max_portfolio_heat: 0.25
+  correlation_limit: 0.50
+  sector_concentration: 0.30
+  stop_loss_atr: 3.0
+  reference: "Portfolio-level risk controls"
+
+trend_filters:
+  adx_filter:
+    threshold: 20
+    rule: "Only enter when ADX > 20"
+
+  volume_filter:
+    rule: "Volume > average during crossover"
+
+  regime_filter:
+    rule: "Respect 200-day MA regime"
+
+backtest_parameters:
+  lookback_years: 20
+  rebalance: "daily"
+  transaction_cost_bps: 10
+  slippage_bps: 5
+  benchmark: "Buy-and-hold benchmark"
+
+statistics:
+  expected_sharpe: "0.5-1.0"
+  win_rate: "35-45%"
+  profit_factor: "1.5-2.5"
+  typical_hold_time: "20-60 days"
+  avg_profit_on_wins: "Large (10-30%)"
+  avg_loss_on_losses: "Small (3-8%)"
+  reference: "Trend following has low win rate, high payoff"
+
+# Judge evaluation criteria for this strategy
+judge_criteria:
+  required_fields:
+    - "indicator_parameters with fast/slow MA periods"
+    - "entry_rules with crossover definition"
+    - "exit_rules with trailing stop or reverse crossover"
+    - "position_sizing with volatility adjustment"
+    - "trend_filters for trend strength confirmation"
+
+  quality_checks:
+    - check: "MA periods specified"
+      description: "Must define fast MA, slow MA, and trend MA periods"
+      weight: 15
+
+    - check: "MA type specified"
+      description: "Must specify SMA, EMA, or other MA type"
+      weight: 10
+
+    - check: "Crossover entry clear"
+      description: "Must define which MA crosses which for entry signal"
+      weight: 15
+
+    - check: "Trend regime filter"
+      description: "Must filter by long-term MA (e.g., 200-day) regime"
+      weight: 10
+
+    - check: "ADX or trend strength"
+      description: "Should include ADX or similar trend strength filter"
+      weight: 10
+
+    - check: "ATR-based stops"
+      description: "Must use ATR or volatility for stop placement"
+      weight: 15
+
+    - check: "Position sizing formula"
+      description: "Must show: Position = Risk / ATR or similar"
+      weight: 15
+
+    - check: "Exit methodology"
+      description: "Must have trailing stop AND/OR reverse crossover exit"
+      weight: 10
+
+  minimum_score: 75
+  critical_fields:
+    - "indicator_parameters"
+    - "entry_rules"
+    - "exit_rules"
+    - "position_sizing"
+
+examples:
+  - symbol: "SPY"
+    description: >
+      20-EMA crosses above 50-EMA while price above 200-SMA.
+      ATR = $4. Risk 1% of $100k = $1000. Position size =
+      $1000 / $4 = 250 shares. Entry at $450. Trailing stop
+      at $442 (2x ATR). Exit on reverse crossover or stop hit.

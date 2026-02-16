@@ -1,0 +1,208 @@
+# Mid Cap Relative Weakness Short Strategy
+# Short stocks showing persistent underperformance vs benchmark
+
+strategy_id: "mid-cap-relative-weakness"
+name: "Mid Cap Relative Weakness Short"
+source: "Algorithmic Short Selling with Python"
+category: "short"
+market_cap: "mid"
+description: >
+  Systematic short strategy based on relative weakness methodology.
+  Identifies mid-cap stocks consistently underperforming their sector
+  or benchmark, using the relative series to generate signals.
+
+references:
+  books:
+    - title: "Algorithmic Short Selling with Python"
+      author: "Laurent Bernut"
+      chapter: "Chapter 4: Long/Short Methodologies: Absolute and Relative"
+      concept: "Relative weakness method for idea generation"
+      quote: "Relative weakness identifies stocks that consistently underperform their benchmark"
+
+    - title: "Algorithmic Short Selling with Python"
+      author: "Laurent Bernut"
+      chapter: "Chapter 5: Regime Definition"
+      concept: "Floor/ceiling method for regime classification"
+
+    - title: "Machine Learning for Algorithmic Trading"
+      author: "Stefan Jansen"
+      chapter: "Chapter 4: Financial Feature Engineering"
+      concept: "Relative strength index construction"
+
+    - title: "Quantitative Trading"
+      author: "Ernest P. Chan"
+      chapter: "Chapter 2: Fishing for Ideas"
+      concept: "Identifying underperforming stocks systematically"
+
+keywords:
+  - "relative weakness"
+  - "short selling"
+  - "underperformance"
+  - "sector laggard"
+  - "bearish regime"
+
+prerequisites:
+  - market_cap_min_millions: 300
+    description: "Mid cap minimum"
+  - market_cap_max_billions: 10
+    description: "Mid cap maximum"
+  - relative_series_negative: true
+    description: "Stock underperforming benchmark"
+  - regime: "bearish"
+    description: "In bearish regime per floor/ceiling"
+
+relative_weakness_method:
+  description: >
+    From Algorithmic Short Selling: Calculate relative series as
+    stock_price / benchmark_price. When relative series trends down,
+    stock is underperforming. Crossing below zero signals weakness.
+  calculation: "Relative = (Stock / Benchmark) - 1"
+  benchmark_options:
+    - "Sector ETF (XLK, XLF, etc.)"
+    - "Russell Midcap Index"
+    - "S&P 500"
+  lookback: 63
+  reference: "Algo Short Selling Ch. 4 - Relative Weakness Method"
+
+regime_definition:
+  method: "floor_ceiling"
+  description: >
+    From Algo Short Selling Ch. 5: Bearish regime when price makes
+    lower lows below previous floor. Use swing detection to identify
+    floors and ceilings.
+  swing_lookback: 5
+  reference: "Algo Short Selling Ch. 5 - Regime Definition"
+
+entry_rules:
+  - trigger: "Relative series crosses below -5% and declining"
+    confirmation: "Regime is bearish"
+    timing: "Weekly signal check"
+    reference: "Algo Short Selling - relative methodology"
+
+  - trigger: "Stock breaks below 200-day MA while benchmark above"
+    confirmation: "Relative weakness confirmed for 10+ days"
+    reference: "ML for Algo Trading - MA-based signals"
+
+  - trigger: "Earnings miss with relative underperformance"
+    confirmation: "Stock down on earnings, sector flat/up"
+
+exit_rules:
+  - type: "relative_strength_return"
+    condition: "Relative series turns positive (outperforming)"
+    description: "Exit when underperformance reverses"
+    reference: "Algo Short Selling - relative exit"
+
+  - type: "regime_change"
+    condition: "Regime shifts from bearish to bullish"
+    reference: "Algo Short Selling Ch. 5"
+
+  - type: "stop_loss"
+    condition: "Position up 15% against"
+    max_loss_pct: 15
+
+  - type: "profit_target"
+    condition: "20% decline from entry"
+    description: "Cover portion at target"
+
+risk_management:
+  position_sizing: "Equal risk per position"
+  max_position_pct: 5.0
+  max_sector_short: 15.0
+  max_gross_short: 30.0
+  reference: "Algo Short Selling Ch. 8 - Position Sizing"
+
+gain_expectancy:
+  formula: "(Win% × Avg Win) - (Loss% × Avg Loss)"
+  target_win_rate: 0.50
+  target_risk_reward: 2.0
+  reference: "Algo Short Selling Ch. 6 - The Trading Edge Formula"
+
+portfolio_level:
+  net_exposure: "Target -10% to -30%"
+  sector_balance: "Diversify shorts across sectors"
+  correlation_check: "Avoid correlated shorts"
+  reference: "Algo Short Selling Ch. 11 - Long/Short Toolbox"
+
+ideal_conditions:
+  - "Bear market or sector rotation"
+  - "Stock fundamentally challenged"
+  - "Relative weakness persistent (> 20 days)"
+  - "No short squeeze risk"
+  - "Good borrow availability"
+
+avoid_when:
+  - "Bull market in full swing"
+  - "Stock showing relative strength"
+  - "High short interest (> 30%)"
+  - "Potential M&A target"
+  - "Insider buying"
+
+timeframes:
+  primary: "daily"
+  secondary: ["weekly", "60m"]
+  rebalance: "weekly"
+
+statistics:
+  typical_hold_time: "2-8 weeks"
+  win_rate_estimate: "50-55%"
+  risk_reward: "1.5:1 to 2.5:1"
+  best_market: "Bear or choppy market"
+  reference: "Algo Short Selling performance metrics"
+
+# Judge evaluation criteria for this strategy
+judge_criteria:
+  required_fields:
+    - "prerequisites with market_cap range and relative_series"
+    - "relative_weakness_method with calculation and benchmark"
+    - "regime_definition with floor/ceiling method"
+    - "entry_rules with relative series triggers"
+    - "exit_rules with relative strength return exit"
+    - "gain_expectancy formula"
+
+  quality_checks:
+    - check: "Market cap range"
+      description: "Must specify mid-cap range ($300M - $10B)"
+      weight: 10
+
+    - check: "Relative weakness calculation"
+      description: "Must define relative series formula (Stock/Benchmark - 1)"
+      weight: 15
+
+    - check: "Benchmark options"
+      description: "Must list benchmark options (sector ETF, index)"
+      weight: 10
+
+    - check: "Regime definition"
+      description: "Must include floor/ceiling method for regime"
+      weight: 15
+
+    - check: "Entry on relative weakness"
+      description: "Must specify relative series threshold for entry"
+      weight: 15
+
+    - check: "Exit on relative strength return"
+      description: "Must exit when underperformance reverses"
+      weight: 10
+
+    - check: "Gain expectancy formula"
+      description: "Must include (Win% × Avg Win) - (Loss% × Avg Loss)"
+      weight: 15
+
+    - check: "Portfolio level constraints"
+      description: "Must specify sector and gross short limits"
+      weight: 10
+
+  minimum_score: 75
+  critical_fields:
+    - "relative_weakness_method"
+    - "regime_definition"
+    - "entry_rules"
+    - "exit_rules"
+
+examples:
+  - symbol: "Example"
+    description: >
+      Mid-cap retailer ($2B market cap) in XRT (retail ETF) universe.
+      Relative series (Stock/XRT) declining for 30 days, now at -12%.
+      Regime shifts to bearish as price breaks below floor.
+      Short at $45, stop at $52 (15%), target $38. Risk $7, reward $7.

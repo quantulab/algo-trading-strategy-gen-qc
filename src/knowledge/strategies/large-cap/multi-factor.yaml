@@ -1,0 +1,255 @@
+# Large Cap Multi-Factor Strategy
+# Systematic multi-factor investing for large caps
+
+strategy_id: "large-cap-multi-factor"
+name: "Large Cap Multi-Factor"
+source: "Advances in Financial ML + ML for Algorithmic Trading"
+category: "long"
+market_cap: "large"
+description: >
+  Institutional-grade multi-factor strategy combining value, momentum,
+  quality, and low volatility factors. Uses ML to dynamically weight
+  factors based on market regime.
+
+references:
+  books:
+    - title: "Machine Learning for Algorithmic Trading"
+      author: "Stefan Jansen"
+      chapter: "Chapter 4: Financial Feature Engineering"
+      concept: "Alpha factor construction and evaluation"
+      quote: "The goal is to create informative signals from raw data"
+
+    - title: "Machine Learning for Algorithmic Trading"
+      author: "Stefan Jansen"
+      chapter: "Chapter 1: Machine Learning for Trading"
+      concept: "Factor investing and smart beta"
+      quote: "Smart beta funds use passive investment strategies modified according to factors"
+
+    - title: "Advances in Financial Machine Learning"
+      author: "Marcos López de Prado"
+      chapter: "Chapter 1: Financial Machine Learning as a Distinct Subject"
+      concept: "Meta-strategy paradigm for factor research"
+
+    - title: "Advances in Financial Machine Learning"
+      author: "Marcos López de Prado"
+      chapter: "Chapter 7: Cross-Validation in Finance"
+      concept: "Purged k-fold CV for factor backtesting"
+
+    - title: "Quantitative Trading"
+      author: "Ernest P. Chan"
+      chapter: "Chapter 7: Special Topics"
+      concept: "Factor models and PCA"
+      example: "Example 7.4: Principal Component Analysis as Factor Model"
+
+  academic:
+    - author: "Fama and French (1992)"
+      title: "The Cross-Section of Expected Stock Returns"
+      concept: "Three-factor model (market, size, value)"
+
+    - author: "Carhart (1997)"
+      title: "On Persistence in Mutual Fund Performance"
+      concept: "Four-factor model adding momentum"
+
+    - author: "Fama and French (2015)"
+      title: "A Five-Factor Model"
+      concept: "Adding profitability and investment factors"
+
+keywords:
+  - "multi-factor"
+  - "factor investing"
+  - "smart beta"
+  - "value"
+  - "momentum"
+  - "quality"
+  - "low volatility"
+
+prerequisites:
+  - market_cap_min_billions: 10
+    description: "Large cap universe"
+  - avg_daily_volume_min: 5000000
+    description: "High liquidity"
+  - factor_data_available: true
+    description: "All factor inputs calculable"
+
+factor_definitions:
+  value:
+    metrics:
+      - "Book-to-Market (B/M)"
+      - "Earnings Yield (E/P)"
+      - "Cash Flow Yield"
+      - "Dividend Yield"
+    composite: "Z-score average of metrics"
+    reference: "Fama-French value factor"
+
+  momentum:
+    metrics:
+      - "12-1 month return (skip recent month)"
+      - "6-1 month return"
+      - "Risk-adjusted momentum"
+    composite: "Z-score average"
+    reference: "ML for Algo Trading Ch. 4"
+
+  quality:
+    metrics:
+      - "Return on Equity (ROE)"
+      - "Return on Assets (ROA)"
+      - "Gross Profit Margin"
+      - "Debt-to-Equity (negative)"
+      - "Earnings Stability"
+    composite: "Z-score average"
+    reference: "Fama-French profitability factor"
+
+  low_volatility:
+    metrics:
+      - "60-day historical volatility (negative)"
+      - "Beta to market (negative)"
+      - "Downside deviation (negative)"
+    composite: "Z-score average"
+    reference: "Low volatility anomaly research"
+
+factor_combination:
+  method: "Dynamic ML-weighted combination"
+  reference: "Advances in Financial ML - feature importance"
+  approaches:
+    - name: "Equal Weight"
+      description: "Simple average of factor z-scores"
+      reference: "Baseline approach"
+
+    - name: "Risk Parity"
+      description: "Weight by inverse volatility"
+      reference: "ML for Algo Trading - risk parity"
+
+    - name: "ML Dynamic"
+      description: "Use ML to predict optimal weights"
+      model: "Gradient Boosting"
+      features: ["Market regime", "Factor momentum", "Correlation"]
+      reference: "Advances in Financial ML"
+
+entry_rules:
+  - trigger: "Stock enters top quintile of combined factor score"
+    confirmation: "Passes liquidity and sector constraints"
+    timing: "Monthly rebalance"
+    reference: "Systematic factor investing"
+
+  - trigger: "Factor momentum positive for dominant factors"
+    confirmation: "ML model confirms factor timing"
+    reference: "Advances in Financial ML - factor timing"
+
+exit_rules:
+  - type: "rank_exit"
+    condition: "Stock drops below top 30% ranking"
+    description: "Exit when factor exposure fades"
+
+  - type: "factor_regime"
+    condition: "Dominant factor in drawdown"
+    description: "Reduce factor exposure in hostile regime"
+    reference: "ML for Algo Trading - regime detection"
+
+  - type: "stop_loss"
+    condition: "Position down 10% from entry"
+    max_loss_pct: 10
+
+risk_management:
+  position_sizing: "Factor strength weighted"
+  max_position_pct: 3.0
+  sector_neutrality: true
+  factor_exposure_target: 1.0
+  tracking_error_target: 3.0
+  reference: "Institutional risk management"
+
+ml_factor_timing:
+  description: >
+    From Advances in Financial ML: Use ML to predict which factors
+    will outperform based on market conditions.
+  features:
+    - "Market volatility (VIX)"
+    - "Yield curve slope"
+    - "Credit spreads"
+    - "Factor momentum (3M return)"
+    - "Factor correlation with market"
+  model: "Random Forest or XGBoost"
+  target: "Next month factor return quintile"
+  reference: "Advances in Financial ML - meta-labeling"
+
+portfolio_construction:
+  method: "Mean-variance optimization"
+  constraints:
+    - "Sector neutral ± 5%"
+    - "Max position 3%"
+    - "Min position 0.5%"
+    - "Tracking error < 4%"
+  optimizer: "CVXPY or scipy.optimize"
+  reference: "ML for Algo Trading - portfolio optimization"
+
+backtesting:
+  method: "Purged k-fold cross-validation"
+  folds: 5
+  purge_window: 21
+  embargo: 5
+  reference: "Advances in Financial ML Ch. 7"
+
+statistics:
+  expected_sharpe: "0.5-0.8"
+  expected_information_ratio: "0.4-0.7"
+  typical_turnover: "100-200% annually"
+  typical_positions: 100-200
+  tracking_error: "3-5%"
+  reference: "Factor investing research"
+
+# Judge evaluation criteria for this strategy
+judge_criteria:
+  required_fields:
+    - "prerequisites with market_cap and liquidity"
+    - "factor_definitions with value, momentum, quality, low_vol"
+    - "factor_combination method"
+    - "entry_rules with quintile selection"
+    - "exit_rules with rank and regime exits"
+    - "portfolio_construction with constraints"
+
+  quality_checks:
+    - check: "Four factor definitions"
+      description: "Must define value, momentum, quality, low_volatility factors"
+      weight: 15
+
+    - check: "Factor metrics listed"
+      description: "Must list specific metrics for each factor"
+      weight: 10
+
+    - check: "Factor combination method"
+      description: "Must specify combination method (equal weight, risk parity, ML)"
+      weight: 15
+
+    - check: "Quintile selection"
+      description: "Must specify top quintile for portfolio selection"
+      weight: 10
+
+    - check: "ML factor timing"
+      description: "Should include ML features for factor timing"
+      weight: 10
+
+    - check: "Sector neutrality"
+      description: "Must include sector neutrality constraints"
+      weight: 10
+
+    - check: "Tracking error target"
+      description: "Must specify tracking error target"
+      weight: 10
+
+    - check: "Purged cross-validation"
+      description: "Must use purged k-fold for backtesting"
+      weight: 20
+
+  minimum_score: 75
+  critical_fields:
+    - "factor_definitions"
+    - "factor_combination"
+    - "entry_rules"
+    - "portfolio_construction"
+
+examples:
+  - portfolio: "Large Cap Multi-Factor"
+    description: >
+      Universe: S&P 500. Calculate four factor z-scores for each stock.
+      Combine with equal weights or ML-derived weights. Select top 100
+      stocks. Apply sector neutrality. Rebalance monthly. Target
+      information ratio of 0.5+ vs benchmark.

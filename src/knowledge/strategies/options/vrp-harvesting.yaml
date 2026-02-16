@@ -1,0 +1,197 @@
+# Volatility Risk Premium Harvesting Strategy
+# Systematic options selling to capture VRP
+
+strategy_id: "options-vrp-harvesting"
+name: "Volatility Risk Premium Harvesting"
+source: "Volatility Trading (Sinclair) + Domain Knowledge Option Selling"
+category: "volatility_premium"
+asset_class: "options"
+description: >
+  Systematic strategy that harvests the volatility risk premium (VRP) -
+  the persistent overpricing of implied volatility vs realized volatility.
+  Uses delta-hedged option selling to capture premium while managing risk.
+
+references:
+  books:
+    - title: "Volatility Trading"
+      author: "Euan Sinclair"
+      concept: "VRP harvesting through systematic option selling"
+      quote: "Implied volatility is typically higher than realized volatility"
+
+    - title: "Option Volatility and Pricing"
+      author: "Sheldon Natenberg"
+      concept: "Understanding implied vs realized volatility spread"
+
+    - title: "Dynamic Hedging"
+      author: "Nassim Taleb"
+      concept: "Delta hedging mechanics and gamma exposure"
+
+  academic:
+    - author: "Bakshi & Kapadia (2003)"
+      title: "Delta-Hedged Gains and the Negative Market Volatility Risk Premium"
+      concept: "Foundational VRP research"
+
+    - author: "Goyal & Saretto (2009)"
+      title: "Cross-section of Option Returns and Volatility Risk Premium"
+      concept: "Cross-sectional VRP analysis"
+
+keywords:
+  - "volatility risk premium"
+  - "implied volatility"
+  - "realized volatility"
+  - "delta hedging"
+  - "option selling"
+  - "theta decay"
+
+prerequisites:
+  - iv_rv_spread_min: 2.0
+    description: "IV - RV spread > 2% annualized"
+  - vix_percentile_min: 30
+    description: "VIX above 30th percentile (avoid extremely low vol)"
+  - underlying_liquidity_min: 1000000
+    description: "Minimum $1M daily dollar volume on underlying"
+  - option_bid_ask_max_pct: 0.10
+    description: "Option bid-ask spread < 10% of mid"
+
+vrp_measurement:
+  iv_calculation:
+    method: "ATM implied volatility from option chain"
+    tenor: "30 days to expiration"
+  rv_calculation:
+    method: "Yang-Zhang volatility estimator"
+    lookback: 21
+  vrp_signal:
+    formula: "IV - RV"
+    threshold: 2.0
+    reference: "Bakshi & Kapadia methodology"
+
+setup_criteria:
+  - "Calculate 30-day ATM implied volatility"
+  - "Calculate 21-day realized volatility (Yang-Zhang)"
+  - "VRP = IV - RV > 2%"
+  - "VIX percentile between 30-80 (avoid extremes)"
+  - "Check earnings/events within DTE"
+
+entry_rules:
+  - trigger: "VRP > 2% and no earnings within 14 days"
+    action: "Sell ATM straddle or strangle"
+    delta_hedge: "Immediately delta hedge to neutral"
+    position_size: "1% of portfolio per underlying"
+    reference: "Sinclair - systematic VRP harvesting"
+
+  - trigger: "VRP > 4% (elevated premium)"
+    action: "Sell wider strangle (10-delta)"
+    delta_hedge: "Yes, with daily rebalancing"
+    reference: "Higher premium in elevated vol environments"
+
+exit_rules:
+  - type: "time_exit"
+    condition: "5 days before expiration"
+    description: "Close before gamma risk accelerates"
+    reference: "Gamma risk increases near expiration"
+
+  - type: "profit_target"
+    condition: "50% of max profit captured"
+    description: "Take profits when theta harvested"
+
+  - type: "stop_loss"
+    condition: "Loss > 2x premium received"
+    description: "Cut losses if trade moves against"
+    max_loss_pct: 15
+
+  - type: "vol_spike"
+    condition: "VIX increases 30%+"
+    description: "Exit if vol regime changes"
+
+risk_management:
+  position_sizing: "1% portfolio risk per trade"
+  max_portfolio_vega: 0.10
+  max_portfolio_theta: 0.02
+  delta_hedge_frequency: "daily"
+  max_concurrent_positions: 10
+  correlation_limit: "Max 3 positions in same sector"
+  reference: "Sinclair - portfolio vega limits"
+
+delta_hedging:
+  method: "Delta neutral with underlying shares"
+  rebalance_trigger: "Delta drift > 0.10"
+  rebalance_frequency: "Daily minimum"
+  gamma_scalping: "Optional - profit from large moves"
+  reference: "Taleb - Dynamic Hedging methodology"
+
+greek_management:
+  target_delta: 0
+  max_gamma: -0.05
+  target_theta: "positive (collecting premium)"
+  vega_exposure: "short vega (benefiting from vol decrease)"
+
+backtest_parameters:
+  lookback_years: 10
+  rebalance: "weekly"
+  transaction_cost_bps: 15
+  include_bid_ask: true
+  benchmark: "Buy-and-hold SPY"
+
+statistics:
+  expected_sharpe: "1.0-2.0"
+  expected_annual_return: "8-15%"
+  typical_drawdown: "10-20%"
+  win_rate: "65-75%"
+  typical_trade_duration: "21-30 days"
+  reference: "Based on VRP academic research"
+
+# Judge evaluation criteria for this strategy
+judge_criteria:
+  required_fields:
+    - "entry_rules with IV/RV spread threshold"
+    - "exit_rules with profit target and stop loss"
+    - "delta_hedging methodology"
+    - "position_sizing based on portfolio risk"
+    - "greek_management targets (delta, gamma, theta, vega)"
+
+  quality_checks:
+    - check: "VRP calculation method specified"
+      description: "Must define how IV and RV are calculated"
+      weight: 15
+
+    - check: "Delta hedging frequency defined"
+      description: "Must specify when and how to rebalance delta"
+      weight: 15
+
+    - check: "Risk limits for greeks"
+      description: "Must define max vega, gamma exposure limits"
+      weight: 15
+
+    - check: "Entry signal specificity"
+      description: "VRP threshold must be numeric (e.g., >2%)"
+      weight: 10
+
+    - check: "Exit rules complete"
+      description: "Must have time exit, profit target, and stop loss"
+      weight: 15
+
+    - check: "Position sizing formula"
+      description: "Must specify % risk per trade or volatility targeting"
+      weight: 10
+
+    - check: "Event risk handling"
+      description: "Must address earnings/events exclusion"
+      weight: 10
+
+    - check: "Backtest parameters realistic"
+      description: "Transaction costs and slippage must be included"
+      weight: 10
+
+  minimum_score: 75
+  critical_fields:
+    - "entry_rules"
+    - "exit_rules"
+    - "risk_management"
+    - "delta_hedging"
+
+examples:
+  - underlying: "SPY"
+    description: >
+      IV = 18%, RV = 14%. VRP = 4%. Sell 30-day ATM straddle for $5.
+      Delta hedge immediately. Rebalance delta daily. Close at 50%
+      profit (~$2.50) or 5 DTE. Expected win rate ~70%.

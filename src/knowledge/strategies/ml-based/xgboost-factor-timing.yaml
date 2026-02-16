@@ -1,0 +1,255 @@
+# XGBoost Factor Timing Strategy
+# ML-enhanced factor timing using gradient boosting
+
+strategy_id: "ml-xgboost-factor-timing"
+name: "XGBoost Factor Timing"
+source: "Advances in Financial ML (de Prado) + ML for Algo Trading (Jansen)"
+category: "traditional_ml"
+asset_class: "equities"
+description: >
+  Uses XGBoost gradient boosting to predict which factors (value, momentum,
+  quality, low-vol) will outperform in upcoming periods. Dynamically allocates
+  to factors based on ML predictions and market conditions.
+
+references:
+  books:
+    - title: "Advances in Financial Machine Learning"
+      author: "Marcos Lopez de Prado"
+      chapter: "Chapter 6: Ensemble Methods"
+      concept: "Bagging and boosting for finance"
+
+    - title: "Machine Learning for Algorithmic Trading"
+      author: "Stefan Jansen"
+      chapter: "Chapter 12: Gradient Boosting"
+      concept: "XGBoost for financial prediction"
+
+    - title: "Machine Learning for Algorithmic Trading"
+      author: "Stefan Jansen"
+      chapter: "Chapter 4: Financial Feature Engineering"
+      concept: "Factor construction and evaluation"
+
+    - title: "Quantitative Trading"
+      author: "Ernest P. Chan"
+      chapter: "Chapter 7"
+      concept: "Factor models and regime detection"
+
+  academic:
+    - author: "Fama and French (2015)"
+      title: "A Five-Factor Model"
+      concept: "Factor definitions"
+
+    - author: "Arnott et al. (2016)"
+      title: "How Can 'Smart Beta' Go Horribly Wrong?"
+      concept: "Factor timing considerations"
+
+keywords:
+  - "XGBoost"
+  - "factor timing"
+  - "gradient boosting"
+  - "feature importance"
+  - "ensemble learning"
+  - "factor investing"
+
+prerequisites:
+  - factor_data_available: true
+    description: "Factor return data accessible"
+  - features_calculated: true
+    description: "Macro and technical features ready"
+  - cross_validation_setup: true
+    description: "Purged CV framework in place"
+
+target_factors:
+  value:
+    proxy: "HML (High Minus Low)"
+    etf: "VTV, VLUE, IWD"
+
+  momentum:
+    proxy: "UMD (Up Minus Down)"
+    etf: "MTUM"
+
+  quality:
+    proxy: "QMJ (Quality Minus Junk)"
+    etf: "QUAL"
+
+  low_volatility:
+    proxy: "BAB (Betting Against Beta)"
+    etf: "USMV, SPLV"
+
+  size:
+    proxy: "SMB (Small Minus Big)"
+    etf: "IWM"
+
+feature_engineering:
+  macro_features:
+    - "VIX level and change"
+    - "Yield curve slope (10Y - 2Y)"
+    - "Credit spread (BAA - AAA)"
+    - "Fed funds rate"
+    - "Inflation expectations"
+
+  market_features:
+    - "S&P 500 momentum (1M, 3M, 12M)"
+    - "Market breadth"
+    - "Sector dispersion"
+    - "Put/call ratio"
+
+  factor_features:
+    - "Factor momentum (rolling returns)"
+    - "Factor volatility"
+    - "Factor valuation spread"
+    - "Factor correlation with market"
+
+  reference: "Jansen - feature engineering"
+
+model_specification:
+  algorithm: "XGBoost Classifier"
+  hyperparameters:
+    n_estimators: 500
+    max_depth: 5
+    learning_rate: 0.01
+    subsample: 0.8
+    colsample_bytree: 0.8
+    min_child_weight: 10
+
+  target: "Next month best/worst factor (multi-class)"
+  feature_importance: "SHAP values for interpretability"
+  reference: "de Prado - ensemble methods"
+
+training_methodology:
+  cross_validation:
+    method: "Purged combinatorial CV"
+    n_splits: 5
+    purge_period: 21
+    embargo_period: 5
+    reference: "de Prado Ch. 7"
+
+  hyperparameter_tuning: "Bayesian optimization"
+  retraining_frequency: "Monthly"
+
+setup_criteria:
+  - "Calculate factor returns (monthly)"
+  - "Engineer macro and market features"
+  - "Train XGBoost with purged CV"
+  - "Calculate feature importance (SHAP)"
+  - "Validate out-of-sample performance"
+
+entry_rules:
+  - trigger: "Model predicts factor outperformance"
+    action: "Overweight predicted winning factor ETF"
+    allocation: "Based on prediction probability"
+    reference: "Probability-weighted allocation"
+
+  - trigger: "Model predicts factor underperformance"
+    action: "Underweight predicted losing factor"
+    note: "Or short if allowed"
+
+  - trigger: "No clear prediction (low confidence)"
+    action: "Equal weight factors"
+
+exit_rules:
+  - type: "monthly_rebalance"
+    condition: "End of month"
+    description: "Rebalance based on new predictions"
+
+  - type: "confidence_drop"
+    condition: "Model confidence drops significantly"
+    description: "Move to equal weight"
+
+  - type: "regime_change"
+    condition: "Market regime shifts (crisis)"
+    description: "Reduce factor exposure, increase cash"
+
+allocation_methodology:
+  base_allocation: "Equal weight across factors"
+  active_tilts: "Based on XGBoost predictions"
+  max_tilt: 0.20
+  rebalance: "Monthly"
+  reference: "Factor tilt overlay"
+
+risk_management:
+  max_factor_overweight: 0.40
+  max_factor_underweight: 0.10
+  tracking_error_target: 0.05
+  max_drawdown_trigger: 0.15
+  rebalance_threshold: 0.05
+  reference: "Factor portfolio risk limits"
+
+model_interpretability:
+  shap_analysis: true
+  feature_importance_tracking: true
+  prediction_explanation: "Log top features driving prediction"
+  reference: "Interpretable ML for compliance"
+
+backtest_parameters:
+  lookback_years: 20
+  rebalance: "monthly"
+  transaction_cost_bps: 10
+  benchmark: "Equal-weighted factor portfolio"
+  walk_forward: true
+
+statistics:
+  expected_sharpe: "0.6-1.0"
+  expected_information_ratio: "0.3-0.6"
+  hit_rate: "55-60%"
+  typical_turnover: "100-200% annually"
+  reference: "Factor timing research"
+
+# Judge evaluation criteria for this strategy
+judge_criteria:
+  required_fields:
+    - "target_factors with proxies or ETFs"
+    - "feature_engineering with macro and market features"
+    - "model_specification with hyperparameters"
+    - "training_methodology with purged CV"
+    - "allocation_methodology with max tilts"
+    - "risk_management with factor limits"
+
+  quality_checks:
+    - check: "Target factors defined"
+      description: "Must specify which factors to time (value, momentum, quality, etc.)"
+      weight: 15
+
+    - check: "Feature categories complete"
+      description: "Must include macro, market, and factor-specific features"
+      weight: 10
+
+    - check: "XGBoost hyperparameters"
+      description: "Must specify key hyperparameters (n_estimators, max_depth, learning_rate)"
+      weight: 10
+
+    - check: "Purged cross-validation"
+      description: "Must use purged CV with embargo for time series"
+      weight: 15
+
+    - check: "Allocation methodology"
+      description: "Must define base allocation and max tilts from model predictions"
+      weight: 15
+
+    - check: "Feature importance tracking"
+      description: "Must use SHAP or similar for model interpretability"
+      weight: 10
+
+    - check: "Retraining frequency"
+      description: "Must specify when model is retrained (monthly, quarterly)"
+      weight: 10
+
+    - check: "Factor exposure limits"
+      description: "Must define max overweight/underweight per factor"
+      weight: 15
+
+  minimum_score: 75
+  critical_fields:
+    - "target_factors"
+    - "feature_engineering"
+    - "model_specification"
+    - "training_methodology"
+    - "allocation_methodology"
+
+examples:
+  - scenario: "Q1 2020 - Pre-COVID"
+    description: >
+      XGBoost predicts momentum underperformance due to elevated
+      vol and yield curve inversion. Model suggests overweight
+      quality and low-vol. Allocation: 40% quality, 30% low-vol,
+      15% value, 15% momentum. Outperformed equal-weight by 5%
+      during March 2020 drawdown.

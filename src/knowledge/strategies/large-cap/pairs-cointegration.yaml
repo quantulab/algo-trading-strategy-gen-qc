@@ -1,0 +1,230 @@
+# Large Cap Pairs Trading with Cointegration
+# Statistical arbitrage using cointegrated pairs
+
+strategy_id: "large-cap-pairs-cointegration"
+name: "Large Cap Pairs Cointegration"
+source: "Quantitative Trading + ML for Algorithmic Trading"
+category: "market_neutral"
+market_cap: "large"
+description: >
+  Market-neutral pairs trading strategy that identifies cointegrated
+  pairs of large-cap stocks and trades mean reversion of the spread.
+  Uses statistical tests to ensure relationship stability.
+
+references:
+  books:
+    - title: "Quantitative Trading"
+      author: "Ernest P. Chan"
+      chapter: "Chapter 7: Special Topics in Quantitative Trading"
+      concept: "Cointegration and mean reversion"
+      quote: "Testing the Cointegration versus Correlation Properties"
+      examples:
+        - "Example 7.2: How to Form a Good Cointegrating Pair of Stocks"
+        - "Example 7.3: Testing Cointegration between KO and PEP"
+
+    - title: "Machine Learning for Algorithmic Trading"
+      author: "Stefan Jansen"
+      chapter: "Chapter 9: Time Series Models"
+      concept: "Cointegration testing and Ornstein-Uhlenbeck process"
+
+    - title: "Advances in Financial Machine Learning"
+      author: "Marcos López de Prado"
+      chapter: "Chapter 5: Fractionally Differentiated Features"
+      concept: "Stationarity and mean reversion in financial time series"
+
+    - title: "Quantitative Trading"
+      author: "Ernest P. Chan"
+      chapter: "Chapter 7"
+      concept: "Half-life of mean reversion"
+      example: "Example 7.5: Calculation of Half-Life"
+
+  academic:
+    - author: "Engle and Granger (1987)"
+      title: "Co-Integration and Error Correction"
+      concept: "Original cointegration framework"
+
+    - author: "Uhlenbeck and Ornstein (1930)"
+      title: "Ornstein-Uhlenbeck Process"
+      concept: "Mean-reverting stochastic process"
+
+keywords:
+  - "pairs trading"
+  - "cointegration"
+  - "statistical arbitrage"
+  - "mean reversion"
+  - "market neutral"
+  - "spread trading"
+
+prerequisites:
+  - market_cap_min_billions: 10
+    description: "Large cap stocks"
+  - same_sector: true
+    description: "Stocks in same sector/industry"
+  - cointegration_pvalue_max: 0.05
+    description: "Augmented Dickey-Fuller p-value < 0.05"
+  - half_life_max_days: 30
+    description: "Mean reversion half-life under 30 days"
+
+cointegration_testing:
+  description: >
+    From Quantitative Trading Ch. 7: Use Augmented Dickey-Fuller (ADF)
+    test on the spread to test for stationarity. A stationary spread
+    indicates cointegration.
+  steps:
+    - "Calculate hedge ratio (β) via linear regression"
+    - "Compute spread: S = Stock_A - β × Stock_B"
+    - "Run ADF test on spread series"
+    - "If p-value < 0.05, pair is cointegrated"
+  reference: "Quantitative Trading Example 7.3"
+
+half_life_calculation:
+  description: >
+    From Quantitative Trading: Fit Ornstein-Uhlenbeck process to
+    spread. Half-life = -log(2) / λ where λ is mean reversion speed.
+  formula: "half_life = -log(2) / regression_slope"
+  ideal_range: "5-30 days"
+  reference: "Quantitative Trading Example 7.5"
+
+hedge_ratio:
+  method: "rolling_regression"
+  lookback: 60
+  update_frequency: "daily"
+  reference: "ML for Algo Trading - dynamic hedge ratios"
+
+entry_rules:
+  - trigger: "Spread > 2 standard deviations from mean"
+    confirmation: "Cointegration still valid (recent ADF test passes)"
+    action: "Go long underperformer, short outperformer"
+    reference: "Quantitative Trading - 2σ entry rule"
+
+  - trigger: "Spread crosses above upper Bollinger Band"
+    confirmation: "Half-life < 30 days"
+    action: "Short spread (long cheap, short expensive)"
+
+  - trigger: "Z-score > 2.0 with improving momentum"
+    confirmation: "Spread showing reversal signs"
+    reference: "ML for Algo Trading - z-score trading"
+
+exit_rules:
+  - type: "mean_reversion"
+    condition: "Spread returns to mean (z-score < 0.5)"
+    description: "Close position when spread normalizes"
+    reference: "Classic pairs trading exit"
+
+  - type: "stop_loss"
+    condition: "Spread widens to 4 standard deviations"
+    description: "Exit if divergence continues"
+    max_loss_pct: 5
+
+  - type: "cointegration_break"
+    condition: "ADF p-value > 0.10"
+    description: "Exit if relationship breaks down"
+    reference: "Quantitative Trading - relationship monitoring"
+
+  - type: "time_stop"
+    condition: "Position held > 2 × half-life"
+    description: "Exit if mean reversion taking too long"
+
+risk_management:
+  position_sizing: "Kelly formula based on spread statistics"
+  max_position_pct: 10.0
+  dollar_neutral: true
+  beta_neutral: "Optional, preferred"
+  max_pairs: 20
+  reference: "Quantitative Trading Ch. 6 - Kelly formula"
+
+kelly_formula:
+  description: >
+    From Quantitative Trading Example 6.3: Optimal leverage based
+    on expected return and variance of strategy.
+  formula: "f* = μ / σ²"
+  typical_leverage: "1x - 2x"
+  reference: "Quantitative Trading Chapter 6"
+
+pair_selection:
+  criteria:
+    - "Same sector/industry"
+    - "Similar market cap"
+    - "High correlation (> 0.7)"
+    - "Cointegrated (ADF p-value < 0.05)"
+    - "Reasonable half-life (5-30 days)"
+  example_pairs:
+    - "KO/PEP (beverages)"
+    - "XOM/CVX (oil majors)"
+    - "JPM/BAC (banks)"
+    - "MSFT/AAPL (tech, less ideal)"
+  reference: "Quantitative Trading Example 7.2"
+
+backtest_parameters:
+  lookback_years: 5
+  rolling_cointegration_window: 252
+  transaction_cost_bps: 5
+  slippage_bps: 5
+  rebalance_frequency: "daily"
+  reference: "Quantitative Trading - backtesting methodology"
+
+statistics:
+  expected_sharpe: "1.0-2.0"
+  typical_drawdown: "5-10%"
+  win_rate: "55-65%"
+  typical_hold_time: "5-20 days"
+  reference: "Academic pairs trading research"
+
+# Judge evaluation criteria for this strategy
+judge_criteria:
+  required_fields:
+    - "prerequisites with cointegration_pvalue and half_life"
+    - "cointegration_testing with ADF test steps"
+    - "half_life_calculation with formula"
+    - "hedge_ratio method"
+    - "entry_rules with spread deviation trigger"
+    - "exit_rules with mean reversion and cointegration break"
+
+  quality_checks:
+    - check: "Cointegration test specified"
+      description: "Must include ADF test with p-value threshold (< 0.05)"
+      weight: 15
+
+    - check: "Half-life calculation"
+      description: "Must show half-life formula (-log(2)/lambda)"
+      weight: 15
+
+    - check: "Hedge ratio method"
+      description: "Must define hedge ratio calculation (regression)"
+      weight: 10
+
+    - check: "Entry on spread deviation"
+      description: "Must specify entry at 2+ standard deviations"
+      weight: 15
+
+    - check: "Mean reversion exit"
+      description: "Must exit when spread returns to mean (z-score < 0.5)"
+      weight: 15
+
+    - check: "Cointegration break exit"
+      description: "Must exit if ADF p-value rises above threshold"
+      weight: 10
+
+    - check: "Dollar/beta neutral"
+      description: "Must mention dollar neutral or beta neutral positioning"
+      weight: 10
+
+    - check: "Pair selection criteria"
+      description: "Must list criteria (same sector, similar cap, high correlation)"
+      weight: 10
+
+  minimum_score: 75
+  critical_fields:
+    - "cointegration_testing"
+    - "half_life_calculation"
+    - "entry_rules"
+    - "exit_rules"
+
+examples:
+  - pair: "KO/PEP"
+    description: >
+      Classic pairs trade from Quantitative Trading. Coca-Cola and
+      Pepsi are cointegrated. Calculate hedge ratio β ≈ 0.85.
+      Spread = KO - 0.85 × PEP. When spread > 2σ, short KO and
+      long 0.85 shares PEP. Exit when spread returns to mean.
+      Half-life approximately 15 days.

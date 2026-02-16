@@ -1,0 +1,247 @@
+# LSTM Price Prediction Strategy
+# Deep learning for price direction prediction
+
+strategy_id: "ml-lstm-price-prediction"
+name: "LSTM Price Direction Prediction"
+source: "ML for Algorithmic Trading (Jansen) + Deep Learning in Finance"
+category: "deep_learning"
+asset_class: "equities"
+description: >
+  Uses Long Short-Term Memory (LSTM) neural networks to predict price
+  direction based on historical price patterns and technical features.
+  Combines sequence modeling with proper financial ML methodology.
+
+references:
+  books:
+    - title: "Machine Learning for Algorithmic Trading"
+      author: "Stefan Jansen"
+      chapter: "Chapter 18: RNNs for Time Series"
+      concept: "LSTM architecture for financial prediction"
+
+    - title: "Advances in Financial Machine Learning"
+      author: "Marcos Lopez de Prado"
+      chapter: "Chapter 7: Cross-Validation in Finance"
+      concept: "Purged k-fold CV for time series"
+
+    - title: "Advances in Financial Machine Learning"
+      author: "Marcos Lopez de Prado"
+      chapter: "Chapter 3: Labels"
+      concept: "Triple barrier labeling method"
+
+    - title: "Deep Learning"
+      author: "Ian Goodfellow"
+      concept: "LSTM architecture fundamentals"
+
+  academic:
+    - author: "Fischer and Krauss (2018)"
+      title: "Deep Learning with Long Short-Term Memory Networks"
+      concept: "LSTM for S&P 500 prediction"
+
+keywords:
+  - "LSTM"
+  - "deep learning"
+  - "neural network"
+  - "price prediction"
+  - "sequence modeling"
+  - "recurrent neural network"
+
+prerequisites:
+  - data_history_min_years: 5
+    description: "Sufficient training data"
+  - gpu_available: true
+    description: "GPU recommended for training"
+  - feature_engineering_complete: true
+    description: "Technical indicators calculated"
+
+model_architecture:
+  type: "LSTM"
+  layers:
+    - input: "Sequence of 60 timesteps"
+    - lstm_1: "128 units, return_sequences=True"
+    - dropout_1: 0.2
+    - lstm_2: "64 units, return_sequences=False"
+    - dropout_2: 0.2
+    - dense_1: "32 units, ReLU"
+    - output: "3 classes (up, down, flat) or regression"
+  reference: "Jansen - LSTM architecture"
+
+feature_engineering:
+  price_features:
+    - "Returns (1, 5, 10, 21 day)"
+    - "Log returns"
+    - "Price momentum"
+
+  technical_indicators:
+    - "RSI (14)"
+    - "MACD (12, 26, 9)"
+    - "Bollinger Band %B"
+    - "ATR (14)"
+    - "Volume ratio"
+
+  normalization: "Z-score normalization per feature"
+  sequence_length: 60
+  reference: "Jansen - feature engineering for RNN"
+
+labeling:
+  method: "Triple barrier"
+  parameters:
+    upper_barrier: 0.02
+    lower_barrier: 0.02
+    time_barrier: 10
+  reference: "de Prado - triple barrier labeling"
+
+training_methodology:
+  train_test_split:
+    method: "Walk-forward with purging"
+    purge_period: 5
+    embargo_period: 3
+    reference: "de Prado - purged k-fold CV"
+
+  validation: "Time series cross-validation"
+  early_stopping: "Patience = 10 epochs"
+  batch_size: 64
+  epochs: 100
+  optimizer: "Adam"
+  loss: "Categorical cross-entropy"
+
+setup_criteria:
+  - "Collect 5+ years of OHLCV data"
+  - "Engineer technical features"
+  - "Apply triple barrier labeling"
+  - "Train LSTM with purged CV"
+  - "Validate on out-of-sample period"
+  - "Paper trade for 2 weeks minimum"
+
+entry_rules:
+  - trigger: "Model predicts 'up' with >60% probability"
+    action: "Enter long position"
+    position_size: "Based on prediction confidence"
+    reference: "Probability-weighted sizing"
+
+  - trigger: "Model predicts 'down' with >60% probability"
+    action: "Enter short position"
+    note: "Requires ability to short"
+
+  - trigger: "Prediction confidence < 60%"
+    action: "No trade (flat)"
+
+exit_rules:
+  - type: "model_reversal"
+    condition: "Model predicts opposite direction"
+    description: "Exit when prediction flips"
+
+  - type: "barrier_hit"
+    condition: "Price hits triple barrier"
+    description: "Exit per labeling methodology"
+
+  - type: "time_exit"
+    condition: "Max holding period reached"
+    max_days: 10
+
+  - type: "stop_loss"
+    condition: "Price hits lower barrier"
+    max_loss_pct: 2
+
+model_monitoring:
+  performance_tracking:
+    - "Rolling accuracy (30-day)"
+    - "Sharpe ratio degradation"
+    - "Prediction calibration"
+
+  retraining_triggers:
+    - "Accuracy drops below 55%"
+    - "Monthly scheduled retrain"
+    - "Regime change detected"
+
+  reference: "Monitor for model decay"
+
+risk_management:
+  position_sizing: "Confidence-weighted"
+  max_position_pct: 5.0
+  max_daily_trades: 3
+  min_confidence: 0.60
+  correlation_limit: "Avoid correlated predictions"
+  reference: "ML-specific risk controls"
+
+overfitting_prevention:
+  techniques:
+    - "Dropout layers (0.2)"
+    - "L2 regularization"
+    - "Early stopping"
+    - "Purged cross-validation"
+    - "Walk-forward validation"
+  reference: "de Prado - overfitting prevention"
+
+backtest_parameters:
+  lookback_years: 10
+  training_window: 756
+  rebalance: "daily"
+  transaction_cost_bps: 10
+  walk_forward: true
+  purge_embargo: true
+
+statistics:
+  expected_sharpe: "0.5-1.0"
+  expected_accuracy: "52-58%"
+  typical_hold_time: "1-10 days"
+  model_decay_period: "3-6 months"
+  reference: "Realistic ML performance expectations"
+
+# Judge evaluation criteria for this strategy
+judge_criteria:
+  required_fields:
+    - "model_architecture with layer specifications"
+    - "feature_engineering with normalization"
+    - "labeling method (triple barrier or similar)"
+    - "training_methodology with purged CV"
+    - "entry_rules with confidence threshold"
+    - "overfitting_prevention techniques"
+
+  quality_checks:
+    - check: "LSTM architecture defined"
+      description: "Must specify number of layers, units, dropout rates"
+      weight: 15
+
+    - check: "Sequence length specified"
+      description: "Must define input sequence length (e.g., 60 timesteps)"
+      weight: 10
+
+    - check: "Feature engineering complete"
+      description: "Must list features and normalization method (z-score, min-max)"
+      weight: 10
+
+    - check: "Triple barrier labeling"
+      description: "Must use triple barrier or similar financial labeling method"
+      weight: 15
+
+    - check: "Purged cross-validation"
+      description: "Must use purged CV with embargo to prevent leakage"
+      weight: 15
+
+    - check: "Confidence threshold for entry"
+      description: "Must specify minimum prediction probability for trading"
+      weight: 10
+
+    - check: "Overfitting prevention"
+      description: "Must include dropout, regularization, early stopping"
+      weight: 10
+
+    - check: "Model monitoring and retraining"
+      description: "Must define when to retrain (accuracy decay, time-based)"
+      weight: 15
+
+  minimum_score: 75
+  critical_fields:
+    - "model_architecture"
+    - "feature_engineering"
+    - "training_methodology"
+    - "entry_rules"
+    - "overfitting_prevention"
+
+examples:
+  - symbol: "SPY"
+    description: >
+      Train LSTM on 5 years of SPY data with 60-day sequences.
+      Features: returns, RSI, MACD, volume. Triple barrier labels
+      (2% profit/loss, 10-day max). Purged walk-forward validation.
+      Predict next 10-day direction. Trade when confidence > 60%.

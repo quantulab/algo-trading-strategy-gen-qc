@@ -117,6 +117,17 @@ class AggregationConfig(BaseModel):
     )
 
 
+class JudgeConfig(BaseModel):
+    """Configuration for judge-based evaluation of stage outputs."""
+
+    enabled: bool = Field(default=True, description="Enable judge evaluation (default: True)")
+    threshold: int = Field(default=75, ge=0, le=100, description="Score threshold to pass (0-100)")
+    max_retries: int = Field(default=3, ge=1, le=5, description="Max retry attempts")
+    expected_schema: dict[str, Any] | None = Field(
+        default=None, description="Expected output schema for validation"
+    )
+
+
 class StageConfig(BaseModel):
     """Configuration for a pipeline stage.
 
@@ -145,6 +156,12 @@ class StageConfig(BaseModel):
         default=None, description="Condition to skip entire stage"
     )
     retry_count: int = Field(default=0, ge=0, le=3, description="Number of retries on failure")
+
+    # Judge configuration
+    judge: JudgeConfig = Field(
+        default_factory=JudgeConfig,
+        description="Judge evaluation configuration"
+    )
 
 
 class PipelineDefinition(BaseModel):
@@ -219,6 +236,11 @@ class StageResult(BaseModel):
     duration_seconds: float = 0.0
     nodes_executed: list[str] = Field(default_factory=list)
     nodes_skipped: list[str] = Field(default_factory=list)
+
+    # Judge evaluation fields
+    judge_score: int | None = Field(default=None, description="Score from judge evaluation (0-100)")
+    judge_passed: bool | None = Field(default=None, description="Whether output passed judge evaluation")
+    judge_attempts: int | None = Field(default=None, description="Number of attempts before passing/max")
 
 
 class NodeResult(BaseModel):

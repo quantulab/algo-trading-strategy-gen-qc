@@ -1,0 +1,50 @@
+# Large Cap Strategies Index
+# Market Cap: > $10B
+#
+# Institutional-grade strategies for large-cap equities with
+# high liquidity, factor models, and statistical arbitrage.
+
+category: "large-cap"
+market_cap_min_billions: 10
+description: >
+  Large cap strategies employ institutional approaches including
+  multi-factor models, pairs trading, mean reversion, and volatility
+  strategies. Lower volatility but more capacity and consistency.
+
+sources:
+  - "Advances in Financial Machine Learning (López de Prado)"
+  - "Machine Learning for Algorithmic Trading (Jansen)"
+  - "Quantitative Trading (Chan)"
+  - "Financial Theory with Python"
+
+core_principles:
+  - "Multi-factor approach for robust alpha"
+  - "Mean reversion dominates in liquid markets"
+  - "Cointegration for pairs/stat arb"
+  - "Low volatility anomaly exploitation"
+  - "Earnings momentum and quality factors"
+  - "Kelly criterion for position sizing"
+
+strategies:
+  longs:
+    - large-cap-multi-factor
+    - large-cap-quality-momentum
+    - large-cap-low-volatility
+    - large-cap-earnings-momentum
+
+  shorts:
+    - large-cap-pairs-trading
+    - large-cap-mean-reversion
+    - large-cap-factor-tilt-short
+
+  market_neutral:
+    - large-cap-stat-arb
+    - large-cap-pairs-cointegration
+
+risk_parameters:
+  max_position_pct_portfolio: 5.0
+  max_sector_exposure_pct: 20.0
+  max_drawdown_pct: 10.0
+  target_sharpe: 1.0
+  max_beta: 0.3
+  rebalance_frequency: "daily"

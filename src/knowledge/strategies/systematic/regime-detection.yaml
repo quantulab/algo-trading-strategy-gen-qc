@@ -1,0 +1,246 @@
+# Market Regime Detection Strategy
+# Adaptive strategy based on regime identification
+
+strategy_id: "systematic-regime-detection"
+name: "Market Regime Detection and Adaptation"
+source: "Advances in Financial ML (de Prado) + ML for Algo Trading (Jansen)"
+category: "regime"
+asset_class: "multi_asset"
+description: >
+  Uses machine learning to detect market regimes (trending, mean-reverting,
+  high/low volatility) and adapts trading strategies accordingly. Employs
+  Hidden Markov Models and regime classification for dynamic strategy selection.
+
+references:
+  books:
+    - title: "Advances in Financial Machine Learning"
+      author: "Marcos Lopez de Prado"
+      chapter: "Chapter 1: Financial Machine Learning as a Distinct Subject"
+      concept: "Meta-strategy paradigm for regime detection"
+
+    - title: "Machine Learning for Algorithmic Trading"
+      author: "Stefan Jansen"
+      chapter: "Chapter 9: Time Series Models"
+      concept: "Regime detection with HMM"
+
+    - title: "Quantitative Trading"
+      author: "Ernest P. Chan"
+      chapter: "Chapter 7"
+      concept: "Regime change detection"
+      example: "Example 7.1: Conditional Parameter Optimization"
+
+  academic:
+    - author: "Hamilton (1989)"
+      title: "A New Approach to the Economic Analysis of Nonstationary Time Series"
+      concept: "Regime-switching models"
+
+    - author: "Ang and Bekaert (2002)"
+      title: "Regime Switches in Interest Rates"
+      concept: "Financial regime switching"
+
+keywords:
+  - "regime detection"
+  - "Hidden Markov Model"
+  - "market state"
+  - "adaptive strategy"
+  - "volatility regime"
+  - "trend vs mean reversion"
+
+prerequisites:
+  - data_history_min_years: 5
+    description: "Sufficient data for regime training"
+  - regime_confidence_min: 0.70
+    description: "Minimum confidence in regime classification"
+
+regime_definitions:
+  bullish_trending:
+    characteristics:
+      - "Positive returns"
+      - "Low to medium volatility"
+      - "Strong momentum signals"
+    optimal_strategy: "Trend following, long bias"
+    reference: "Regime 1 in typical HMM"
+
+  bearish_trending:
+    characteristics:
+      - "Negative returns"
+      - "Rising volatility"
+      - "Negative momentum"
+    optimal_strategy: "Short bias, defensive"
+
+  mean_reverting:
+    characteristics:
+      - "Near-zero returns"
+      - "Low volatility"
+      - "Range-bound price action"
+    optimal_strategy: "Mean reversion, premium selling"
+
+  high_volatility_crisis:
+    characteristics:
+      - "Extreme negative returns"
+      - "Very high volatility"
+      - "Correlation breakdown"
+    optimal_strategy: "Reduce exposure, tail hedging"
+    reference: "Crisis regime - de Prado"
+
+regime_detection_methods:
+  hmm:
+    model: "Hidden Markov Model"
+    states: 4
+    features: ["returns", "volatility", "volume"]
+    library: "hmmlearn"
+    reference: "Jansen - HMM for regime detection"
+
+  rolling_statistics:
+    volatility_percentile: "VIX vs historical distribution"
+    momentum: "12-month return percentile"
+    correlation: "Rolling cross-asset correlation"
+
+  ml_classifier:
+    model: "Random Forest or XGBoost"
+    features: ["VIX", "yield_curve", "credit_spread", "momentum"]
+    target: "Forward regime label"
+    reference: "de Prado - ML regime classification"
+
+setup_criteria:
+  - "Train HMM on 5+ years of market data"
+  - "Calculate regime probabilities"
+  - "Map regimes to strategy allocations"
+  - "Set confidence thresholds for regime calls"
+  - "Implement regime transition rules"
+
+entry_rules:
+  - trigger: "Regime classified as bullish trending (>70% confidence)"
+    action: "Deploy trend following strategy"
+    position_size: "Full allocation to trend systems"
+    reference: "Regime-based allocation"
+
+  - trigger: "Regime classified as mean-reverting (>70% confidence)"
+    action: "Deploy mean reversion strategy"
+    position_size: "Full allocation to mean reversion"
+
+  - trigger: "Regime classified as high volatility crisis"
+    action: "Reduce exposure to 25%, increase hedges"
+    position_size: "Defensive positioning"
+    reference: "Crisis regime management"
+
+  - trigger: "Regime uncertain (no clear signal)"
+    action: "Reduce position sizes by 50%"
+    note: "Conservative during uncertainty"
+
+exit_rules:
+  - type: "regime_transition"
+    condition: "Regime changes with >70% confidence"
+    description: "Rotate to appropriate strategy"
+
+  - type: "confidence_drop"
+    condition: "Regime confidence drops below 50%"
+    description: "Reduce positions during uncertainty"
+
+  - type: "underlying_strategy"
+    condition: "Follow exit rules of deployed strategy"
+
+regime_transition:
+  smoothing: "Require 3 consecutive days in new regime"
+  allocation_change: "Gradual shift over 5 days"
+  transaction_cost_aware: true
+  reference: "Avoid whipsaws from noisy regime changes"
+
+strategy_allocation:
+  bullish_trending:
+    trend_following: 0.60
+    momentum: 0.30
+    cash: 0.10
+
+  bearish_trending:
+    short_bias: 0.40
+    defensive: 0.40
+    cash: 0.20
+
+  mean_reverting:
+    mean_reversion: 0.50
+    options_premium: 0.30
+    cash: 0.20
+
+  crisis:
+    tail_hedge: 0.20
+    defensive: 0.30
+    cash: 0.50
+
+risk_management:
+  regime_confidence_threshold: 0.70
+  max_regime_exposure: 0.80
+  rebalance_frequency: "weekly"
+  drawdown_override: "Shift to crisis mode if drawdown > 15%"
+  reference: "Adaptive risk management"
+
+backtest_parameters:
+  lookback_years: 20
+  training_window: 1260
+  rolling_retrain: true
+  transaction_cost_bps: 15
+  benchmark: "60/40 portfolio"
+
+statistics:
+  expected_sharpe: "0.8-1.2"
+  max_drawdown_reduction: "30-50% vs buy-and-hold"
+  typical_regime_duration: "3-12 months"
+  regime_accuracy: "65-75%"
+  reference: "Regime-based performance"
+
+# Judge evaluation criteria for this strategy
+judge_criteria:
+  required_fields:
+    - "regime_definitions with at least 3 regimes"
+    - "regime_detection_methods with ML or statistical approach"
+    - "entry_rules with regime-based triggers"
+    - "strategy_allocation per regime"
+    - "risk_management with confidence thresholds"
+
+  quality_checks:
+    - check: "Regime definitions complete"
+      description: "Must define at least 3 regimes with characteristics and optimal strategies"
+      weight: 15
+
+    - check: "Detection method specified"
+      description: "Must have HMM, ML classifier, or statistical detection method"
+      weight: 15
+
+    - check: "Confidence thresholds"
+      description: "Must specify minimum confidence for regime classification (e.g., >70%)"
+      weight: 10
+
+    - check: "Strategy allocation per regime"
+      description: "Must define which sub-strategies to deploy per regime"
+      weight: 15
+
+    - check: "Regime transition rules"
+      description: "Must have smoothing/filtering to avoid whipsaws"
+      weight: 10
+
+    - check: "Training data requirements"
+      description: "Must specify minimum data history for regime training"
+      weight: 10
+
+    - check: "Crisis/defensive regime"
+      description: "Must include high-volatility or crisis regime with defensive rules"
+      weight: 15
+
+    - check: "Exit on regime change"
+      description: "Must define how to rotate strategies on regime transition"
+      weight: 10
+
+  minimum_score: 75
+  critical_fields:
+    - "regime_definitions"
+    - "regime_detection_methods"
+    - "entry_rules"
+    - "strategy_allocation"
+
+examples:
+  - scenario: "2020 COVID Crisis"
+    description: >
+      HMM detects regime shift from bullish to crisis in late Feb 2020.
+      Strategy shifts to defensive (30% equity, 50% cash, 20% hedges).
+      Avoids 30% drawdown. Re-enters bullish regime in April 2020
+      for recovery rally.

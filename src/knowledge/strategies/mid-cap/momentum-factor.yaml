@@ -1,0 +1,207 @@
+# Mid Cap Momentum Factor Strategy
+# Factor-based momentum strategy for mid-cap stocks
+
+strategy_id: "mid-cap-momentum-factor"
+name: "Mid Cap Momentum Factor"
+source: "ML for Algorithmic Trading + Advances in Financial ML"
+category: "long"
+market_cap: "mid"
+description: >
+  Systematic momentum factor strategy that ranks mid-cap stocks by
+  risk-adjusted momentum, going long top quintile performers while
+  avoiding overcrowded trades. Uses ML to enhance factor timing.
+
+references:
+  books:
+    - title: "Machine Learning for Algorithmic Trading"
+      author: "Stefan Jansen"
+      chapter: "Chapter 4: Financial Feature Engineering"
+      concept: "Factor engineering and momentum alpha factors"
+      quote: "Momentum effect: stocks with strong recent returns continue outperforming"
+
+    - title: "Advances in Financial Machine Learning"
+      author: "Marcos López de Prado"
+      chapter: "Chapter 1: Financial Machine Learning as a Distinct Subject"
+      concept: "Meta-strategy paradigm for systematic factor investing"
+
+    - title: "Quantitative Trading"
+      author: "Ernest P. Chan"
+      chapter: "Chapter 7: Special Topics"
+      concept: "Cross-sectional vs time-series factors"
+      quote: "Cross-sectional factors identify properties of underlying securities"
+
+  academic:
+    - author: "Jegadeesh and Titman (1993)"
+      title: "Returns to Buying Winners and Selling Losers"
+      concept: "Original momentum effect documentation"
+
+    - author: "Asness, Moskowitz, and Pedersen (2013)"
+      title: "Value and Momentum Everywhere"
+      concept: "Momentum across asset classes"
+
+keywords:
+  - "momentum factor"
+  - "cross-sectional"
+  - "factor investing"
+  - "quantile ranking"
+  - "smart beta"
+
+prerequisites:
+  - market_cap_min_millions: 300
+    description: "Minimum $300M market cap"
+  - market_cap_max_billions: 10
+    description: "Maximum $10B market cap"
+  - avg_daily_volume_min: 1000000
+    description: "Minimum liquidity"
+  - price_min: 5.0
+    description: "Avoid penny stocks"
+
+factor_construction:
+  momentum_12_1:
+    description: "12-month return excluding most recent month"
+    lookback: 252
+    skip_recent: 21
+    reference: "Jegadeesh and Titman (1993) original definition"
+
+  momentum_6_1:
+    description: "6-month return excluding most recent month"
+    lookback: 126
+    skip_recent: 21
+
+  risk_adjusted_momentum:
+    description: "Momentum / Volatility"
+    reference: "Risk-adjusted momentum from ML for Algo Trading"
+
+  idiosyncratic_momentum:
+    description: "Momentum after removing market factor"
+    reference: "Advances in Financial ML - de-noising techniques"
+
+setup_criteria:
+  - "Rank all mid-caps by risk-adjusted momentum"
+  - "Select top quintile (20%) for long basket"
+  - "Apply sector neutrality constraints"
+  - "Filter by liquidity (> $1M ADV)"
+  - "Exclude stocks with negative earnings surprises"
+
+entry_rules:
+  - trigger: "Stock enters top momentum quintile"
+    confirmation: "Passes liquidity and sector filters"
+    timing: "Weekly rebalance"
+    reference: "ML for Algo Trading - systematic rebalancing"
+
+  - trigger: "Factor momentum is positive (12M factor return > 0)"
+    confirmation: "Market regime is bullish"
+    reference: "Factor timing from Advances in Financial ML"
+
+exit_rules:
+  - type: "rank_exit"
+    condition: "Stock drops below top 40% ranking"
+    description: "Exit when momentum fades"
+
+  - type: "stop_loss"
+    condition: "Position down 15% from entry"
+    description: "Hard stop to limit factor drawdown"
+
+  - type: "sector_limit"
+    condition: "Sector exposure > 25%"
+    description: "Rebalance to maintain diversification"
+
+risk_management:
+  position_sizing: "Equal weight within quintile"
+  max_position_pct: 5.0
+  sector_neutrality: true
+  max_sector_tilt: 1.5
+  rebalance_frequency: "weekly"
+  reference: "Quantitative Trading - Kelly formula for factor weights"
+
+ml_enhancement:
+  feature_engineering:
+    - "Momentum (6M, 12M, risk-adjusted)"
+    - "Volatility (20D, 60D)"
+    - "Volume trend"
+    - "Earnings surprise"
+    - "Sector relative strength"
+  feature_reference: "ML for Algo Trading - feature engineering chapter"
+  model: "Gradient Boosting for factor timing"
+  target: "Next month top/bottom quintile classification"
+  reference: "Advances in Financial ML - ML pipeline for factors"
+
+portfolio_construction:
+  method: "Mean-variance optimization with factor constraints"
+  constraints:
+    - "Sector neutral (max 1.5x benchmark weight)"
+    - "Max position size 5%"
+    - "Turnover constraint 100%/month"
+  reference: "ML for Algo Trading - portfolio optimization"
+
+backtest_parameters:
+  lookback_years: 10
+  rebalance: "weekly"
+  transaction_cost_bps: 10
+  slippage_bps: 10
+  benchmark: "Russell Midcap Index"
+  reference: "Quantitative Trading - backtesting methodology"
+
+statistics:
+  expected_sharpe: "0.6-1.0"
+  expected_turnover: "200-400% annually"
+  typical_positions: 50-100
+  win_rate: "55-60%"
+  reference: "Based on academic factor research"
+
+# Judge evaluation criteria for this strategy
+judge_criteria:
+  required_fields:
+    - "prerequisites with market_cap range and liquidity"
+    - "factor_construction with momentum definitions"
+    - "entry_rules with quintile ranking"
+    - "exit_rules with rank and stop loss"
+    - "portfolio_construction with constraints"
+
+  quality_checks:
+    - check: "Momentum factor definitions"
+      description: "Must define momentum_12_1, momentum_6_1, or risk-adjusted"
+      weight: 15
+
+    - check: "Skip recent month"
+      description: "Must skip recent month (reversal effect) in momentum calc"
+      weight: 10
+
+    - check: "Quintile selection"
+      description: "Must specify quintile for selection (top 20%)"
+      weight: 15
+
+    - check: "Sector neutrality"
+      description: "Must include sector neutrality constraints"
+      weight: 10
+
+    - check: "Rebalance frequency"
+      description: "Must specify rebalance frequency (weekly/monthly)"
+      weight: 10
+
+    - check: "ML enhancement"
+      description: "Should include ML features for factor timing"
+      weight: 10
+
+    - check: "Exit on rank drop"
+      description: "Must exit when rank drops below threshold"
+      weight: 15
+
+    - check: "Backtest parameters"
+      description: "Must include transaction costs and benchmark"
+      weight: 15
+
+  minimum_score: 75
+  critical_fields:
+    - "factor_construction"
+    - "entry_rules"
+    - "exit_rules"
+    - "portfolio_construction"
+
+examples:
+  - symbol: "Portfolio"
+    description: >
+      Weekly screen of 500 mid-cap stocks. Rank by 12-1 momentum
+      divided by 60-day volatility. Select top 100 stocks (quintile 1).
+      Apply equal weights with sector neutrality. Rebalance weekly,
+      replacing stocks that drop below top 40%.

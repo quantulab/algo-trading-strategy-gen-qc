@@ -1,0 +1,26 @@
+# Systematic Trading Strategies Index
+# Quantitative and systematic trading approaches
+
+name: "Systematic Trading Strategies"
+description: >
+  Systematic trading strategies including mean reversion, trend following,
+  and regime detection approaches sourced from Quantitative Trading (Chan),
+  Advances in Financial ML (de Prado), and academic research.
+
+categories:
+  - mean_reversion: "Mean reversion and statistical arbitrage"
+  - trend_following: "Momentum and trend following strategies"
+  - regime: "Market regime detection and adaptation"
+  - seasonal: "Calendar and seasonal effects"
+
+risk_parameters:
+  max_position_pct: 10.0
+  max_drawdown: 0.20
+  target_sharpe: 1.0
+  max_correlation: 0.70
+
+sources:
+  - "Quantitative Trading - Ernest P. Chan"
+  - "Advances in Financial Machine Learning - Marcos Lopez de Prado"
+  - "Machine Learning for Algorithmic Trading - Stefan Jansen"
+  - "Academic finance research (SSRN, NBER)"

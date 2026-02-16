@@ -1,0 +1,27 @@
+# Options Strategies Index
+# Strategies for options and derivatives trading
+
+name: "Options Strategies"
+description: >
+  Option selling, volatility trading, and derivatives strategies
+  sourced from Option Volatility and Pricing (Natenberg),
+  Dynamic Hedging (Taleb), and Volatility Trading (Sinclair).
+
+categories:
+  - volatility_premium: "Volatility risk premium harvesting strategies"
+  - delta_neutral: "Delta-neutral and gamma scalping strategies"
+  - spreads: "Iron condors, butterflies, and spread strategies"
+  - directional: "Directional options plays"
+
+risk_parameters:
+  max_position_pct: 5.0
+  max_portfolio_vega: 0.10
+  max_portfolio_gamma: 0.05
+  max_loss_per_trade: 0.15
+  target_sharpe: 1.0
+
+sources:
+  - "Option Volatility and Pricing - Sheldon Natenberg"
+  - "Dynamic Hedging - Nassim Taleb"
+  - "Volatility Trading - Euan Sinclair"
+  - "Positional Option Trading - Euan Sinclair"

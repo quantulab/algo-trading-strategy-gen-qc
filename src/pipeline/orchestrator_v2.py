@@ -94,11 +94,19 @@ class ModularOrchestrator:
         config: PipelineConfig | None = None,
         pipeline_config_path: Path | None = None,
         knowledge_base: Any | None = None,
+        enable_judge: bool = True,  # Enabled by default
+        judge_threshold: int = 75,
+        judge_max_retries: int = 3,
     ):
         self.client = client or Anthropic()
         self.config = config or PipelineConfig()
         self.knowledge_base = knowledge_base
         self.state: PipelineState | None = None
+
+        # Judge settings
+        self.enable_judge = enable_judge
+        self.judge_threshold = judge_threshold
+        self.judge_max_retries = judge_max_retries
 
         # Load pipeline definition
         self.pipeline_def = self._load_pipeline_config(pipeline_config_path)
@@ -112,6 +120,9 @@ class ModularOrchestrator:
             templates_dir=self.templates_dir,
             default_model=self.pipeline_def.default_model,
             default_max_tokens=self.pipeline_def.default_max_tokens,
+            enable_judge=enable_judge,
+            judge_max_retries=judge_max_retries,
+            judge_threshold=judge_threshold,
         )
 
     def _load_pipeline_config(self, config_path: Path | None) -> PipelineDefinition:
@@ -367,8 +378,30 @@ class ModularOrchestrator:
         def build_prompt(node: NodeConfig, context: dict[str, Any]) -> str:
             return self._build_stage_prompt(stage.stage_id, node, context)
 
-        # Execute stage
-        result = await self.stage_executor.execute(stage, build_prompt, self.context)
+        # Check if judge is enabled for this stage
+        use_judge = (self.enable_judge or stage.judge.enabled) and stage.judge.enabled is not False
+
+        if use_judge:
+            # Execute with judge evaluation and retry
+            result, judge_result, retry_ctx = await self.stage_executor.execute_with_judge(
+                stage=stage,
+                build_prompt=build_prompt,
+                context=self.context,
+                expected_schema=stage.judge.expected_schema,
+                max_retries=stage.judge.max_retries or self.judge_max_retries,
+                threshold=stage.judge.threshold or self.judge_threshold,
+            )
+
+            # Log judge results
+            if judge_result:
+                console.print(
+                    f"  [dim]Judge:[/dim] Score {judge_result.score}/100 "
+                    f"({'PASS' if judge_result.passed else 'FAIL'}) "
+                    f"[{retry_ctx.attempt_number} attempts]"
+                )
+        else:
+            # Execute without judge
+            result = await self.stage_executor.execute(stage, build_prompt, self.context)
 
         # Record trace
         trace = AgentTrace(

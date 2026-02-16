@@ -102,6 +102,55 @@ scan_criteria:
   - "Price > $1"
   - "Close < Open"
 
+# Judge evaluation criteria for this strategy
+judge_criteria:
+  required_fields:
+    - "prerequisites with gain_pct_min and close_below_open"
+    - "setup_criteria for doji identification"
+    - "entry_rules with timing"
+    - "exit_rules with overnight risk management"
+    - "statistics with gap_down_rate"
+
+  quality_checks:
+    - check: "40%+ gain prerequisite"
+      description: "Must specify minimum gain percentage (40%+)"
+      weight: 15
+
+    - check: "Close below open condition"
+      description: "Must require close below open for doji pattern"
+      weight: 15
+
+    - check: "Entry timing specified"
+      description: "Must specify entry timing (last 30 min, Day 2 gap, VWAP bounce)"
+      weight: 10
+
+    - check: "Overnight position sizing"
+      description: "Must address overnight exposure limits"
+      weight: 15
+
+    - check: "Stop at previous day high"
+      description: "Must define stop loss at PDH with max loss %"
+      weight: 15
+
+    - check: "Historical gap down rate"
+      description: "Should include historical probability (84%)"
+      weight: 10
+
+    - check: "Scan criteria"
+      description: "Should include scanner filters for finding setups"
+      weight: 10
+
+    - check: "Avoid conditions"
+      description: "Must list conditions when NOT to take the trade"
+      weight: 10
+
+  minimum_score: 75
+  critical_fields:
+    - "prerequisites"
+    - "entry_rules"
+    - "exit_rules"
+    - "risk_management"
+
 examples:
   - symbol: "Example"
     description: >

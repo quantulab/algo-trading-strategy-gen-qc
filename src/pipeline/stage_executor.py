@@ -4,6 +4,7 @@ Handles:
 - Sequential, parallel, conditional, and ensemble execution modes
 - Condition evaluation for conditional nodes
 - Output aggregation (merge, synthesis, voting, weighted_voting, select_first)
+- Judge-based evaluation with retry logic
 """
 
 import asyncio
@@ -11,7 +12,7 @@ import json
 import re
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from anthropic import Anthropic
 from pydantic import BaseModel
@@ -27,6 +28,7 @@ from src.models.pipeline_config import (
     StageResult,
 )
 from src.models.schemas import AgentTrace
+from src.pipeline.judge import JudgeAgent, JudgeResult, RetryContext
 
 
 class ConditionEvaluator:
@@ -453,6 +455,9 @@ class StageExecutor:
         templates_dir: Path,
         default_model: str = "claude-sonnet-4-20250514",
         default_max_tokens: int = 8192,
+        enable_judge: bool = True,  # Enabled by default
+        judge_max_retries: int = 3,
+        judge_threshold: int = 75,
     ):
         self.client = client
         self.templates_dir = templates_dir
@@ -460,6 +465,19 @@ class StageExecutor:
             client, templates_dir, default_model, default_max_tokens
         )
         self.aggregator = OutputAggregator(client, templates_dir)
+
+        # Judge configuration
+        self.enable_judge = enable_judge
+        self.judge_max_retries = judge_max_retries
+        self.judge_threshold = judge_threshold
+        self._judge: JudgeAgent | None = None
+
+    @property
+    def judge(self) -> JudgeAgent:
+        """Lazy-load the judge agent."""
+        if self._judge is None:
+            self._judge = JudgeAgent()
+        return self._judge
 
     async def execute(
         self,
@@ -619,3 +637,120 @@ class StageExecutor:
                 )
 
         return results
+
+    async def execute_with_judge(
+        self,
+        stage: StageConfig,
+        build_prompt: Callable[[NodeConfig, dict[str, Any]], str],
+        context: dict[str, Any],
+        expected_schema: dict[str, Any] | None = None,
+        max_retries: int | None = None,
+        threshold: int | None = None,
+    ) -> tuple[StageResult, JudgeResult | None, RetryContext]:
+        """Execute a stage with judge evaluation and retry logic.
+
+        This method wraps the standard execute() with:
+        1. Judge evaluation of outputs
+        2. Retry with feedback if score below threshold
+        3. Up to max_retries attempts
+
+        Args:
+            stage: Stage configuration
+            build_prompt: Function to build user prompt for each node
+            context: Runtime context for condition evaluation
+            expected_schema: Expected output schema for validation
+            max_retries: Override default max retries
+            threshold: Override default passing threshold
+
+        Returns:
+            Tuple of (StageResult, JudgeResult, RetryContext)
+        """
+        max_retries = max_retries or self.judge_max_retries
+        threshold = threshold or self.judge_threshold
+
+        retry_context = RetryContext(
+            stage_name=stage.name,
+            original_input=context,
+            expected_schema=expected_schema,
+            max_retries=max_retries,
+            passing_threshold=threshold,
+        )
+
+        best_result: StageResult | None = None
+        best_evaluation: JudgeResult | None = None
+
+        while retry_context.has_retries_remaining:
+            attempt = retry_context.attempt_number
+
+            # Build prompt modifier for retry feedback
+            if retry_context.previous_evaluations:
+                feedback = retry_context.get_feedback_history()
+                # Modify context to include feedback
+                retry_aware_context = context.copy()
+                retry_aware_context["_judge_feedback"] = feedback
+                retry_aware_context["_attempt"] = attempt
+            else:
+                retry_aware_context = context
+
+            # Create a wrapped build_prompt that includes feedback
+            def build_prompt_with_feedback(
+                node: NodeConfig,
+                ctx: dict[str, Any],
+                base_prompt: str = "",
+            ) -> str:
+                base = build_prompt(node, ctx)
+                feedback = ctx.get("_judge_feedback", "")
+                if feedback:
+                    base += f"\n\n---\n\n## IMPORTANT: Previous Attempt Failed\n\nAttempt {ctx.get('_attempt', 1)} of {max_retries}.\n\n{feedback}\n\n**Please address all feedback above.**"
+                return base
+
+            # Execute stage
+            result = await self.execute(
+                stage,
+                lambda node, ctx: build_prompt_with_feedback(node, ctx),
+                retry_aware_context,
+            )
+
+            # Evaluate with judge
+            evaluation = await self.judge.evaluate(
+                stage_name=stage.name,
+                output=result.aggregated_output,
+                expected_schema=expected_schema,
+                previous_feedback=retry_context.get_feedback_history(),
+                attempt=attempt,
+                threshold=threshold,
+            )
+
+            # Record attempt
+            retry_context.add_attempt(result.aggregated_output, evaluation)
+
+            # Track best result
+            if best_evaluation is None or evaluation.score > best_evaluation.score:
+                best_result = result
+                best_evaluation = evaluation
+
+            # Log attempt
+            status = "PASS" if evaluation.passed else "RETRY"
+            print(f"  [Judge] Stage '{stage.name}' - Attempt {attempt}: Score {evaluation.score}/100 - {status}")
+            if evaluation.deficiencies:
+                major_count = evaluation.major_issues_count
+                print(f"    Issues: {len(evaluation.deficiencies)} total ({major_count} major/critical)")
+
+            # Check if passed
+            if evaluation.passed:
+                # Attach judge metadata to result
+                result.judge_score = evaluation.score
+                result.judge_passed = True
+                result.judge_attempts = attempt
+                return result, evaluation, retry_context
+
+        # Return best result after all retries
+        print(f"  [Judge] Max retries ({max_retries}) reached for '{stage.name}'. Best score: {best_evaluation.score}/100")
+
+        # Attach judge metadata
+        if best_result:
+            best_result.judge_score = best_evaluation.score if best_evaluation else 0
+            best_result.judge_passed = best_evaluation.passed if best_evaluation else False
+            best_result.judge_attempts = max_retries
+
+        return best_result, best_evaluation, retry_context

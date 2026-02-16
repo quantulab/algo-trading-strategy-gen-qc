@@ -120,6 +120,55 @@ scan_criteria:
   - "Volume > 1M shares"
   - "Relative volume > 3x"
 
+# Judge evaluation criteria for this strategy
+judge_criteria:
+  required_fields:
+    - "prerequisites with intraday_gain_pct_min and market_cap_max"
+    - "consolidation_patterns with pattern types"
+    - "entry_rules with consolidation break"
+    - "exit_rules with consolidation low stop"
+    - "timing_considerations for afternoon session"
+
+  quality_checks:
+    - check: "20%+ intraday gain"
+      description: "Must require minimum 20% gain on the day"
+      weight: 15
+
+    - check: "Market cap limit"
+      description: "Must specify max market cap (under $100M)"
+      weight: 10
+
+    - check: "60-minute consolidation"
+      description: "Must require minimum 60 minutes of consolidation"
+      weight: 15
+
+    - check: "Consolidation patterns"
+      description: "Must list pattern types (bull flag, pennant, flat top)"
+      weight: 10
+
+    - check: "Entry on consolidation break"
+      description: "Must specify entry on break above consolidation high"
+      weight: 15
+
+    - check: "Stop below consolidation low"
+      description: "Must define stop below consolidation pattern"
+      weight: 15
+
+    - check: "Timing considerations"
+      description: "Must specify optimal time window (1-3:30 PM)"
+      weight: 10
+
+    - check: "Scan criteria"
+      description: "Should include scanner filters for finding setups"
+      weight: 10
+
+  minimum_score: 75
+  critical_fields:
+    - "prerequisites"
+    - "consolidation_patterns"
+    - "entry_rules"
+    - "exit_rules"
+
 examples:
   - symbol: "Example"
     description: >

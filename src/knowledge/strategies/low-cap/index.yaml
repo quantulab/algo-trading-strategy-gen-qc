@@ -1,0 +1,45 @@
+# Low Cap Strategies Index
+# Market Cap: < $300M
+#
+# Strategies optimized for small/micro-cap equities with high volatility,
+# low float, and momentum-driven price action.
+
+category: "low-cap"
+market_cap_max_millions: 300
+description: >
+  Low cap strategies focus on small and micro-cap stocks where retail
+  sentiment, float rotation, and momentum create exploitable inefficiencies.
+  Higher risk/reward profile with emphasis on position sizing and risk management.
+
+sources:
+  - "Trading Tickers 2 (Tim Grittani)"
+  - "ML for Algorithmic Trading"
+  - "Algorithmic Short Selling with Python"
+
+core_principles:
+  - "Liquidity is king - size positions based on ADV"
+  - "Float rotation creates explosive moves"
+  - "Catalyst-driven momentum with defined risk"
+  - "Never add to losing positions"
+  - "Regime detection for entry timing"
+  - "Check for dilution before any long position"
+
+strategies:
+  longs:
+    - low-cap-momentum-breakout
+    - low-cap-volume-surge
+    - low-cap-catalyst-runner
+    - low-cap-float-rotation
+
+  shorts:
+    - low-cap-parabolic-short
+    - low-cap-dilution-short
+    - low-cap-crowded-short
+    - low-cap-regime-breakdown
+
+risk_parameters:
+  max_position_pct_of_adv: 5.0
+  max_position_pct_portfolio: 10.0
+  max_loss_per_trade_pct: 10.0
+  max_daily_loss_pct: 5.0
+  overnight_exposure_reduction: 0.5

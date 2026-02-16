@@ -1,0 +1,210 @@
+# Bollinger Bands Mean Reversion Strategy
+# Statistical mean reversion using Bollinger Bands
+
+strategy_id: "systematic-mean-reversion-bollinger"
+name: "Bollinger Bands Mean Reversion"
+source: "Quantitative Trading (Chan) + STRATEGY_BUILDING_BLOCKS"
+category: "mean_reversion"
+asset_class: "equities"
+description: >
+  Mean reversion strategy using Bollinger Bands to identify oversold
+  and overbought conditions. Enters when price deviates significantly
+  from moving average, exits on reversion to mean.
+
+references:
+  books:
+    - title: "Quantitative Trading"
+      author: "Ernest P. Chan"
+      chapter: "Chapter 7: Special Topics"
+      concept: "Mean reversion and stationarity testing"
+
+    - title: "Machine Learning for Algorithmic Trading"
+      author: "Stefan Jansen"
+      chapter: "Chapter 4: Financial Feature Engineering"
+      concept: "Technical indicator construction"
+
+    - title: "Advances in Financial Machine Learning"
+      author: "Marcos Lopez de Prado"
+      chapter: "Chapter 5: Fractionally Differentiated Features"
+      concept: "Stationarity in financial time series"
+
+  academic:
+    - author: "Bollinger (2001)"
+      title: "Bollinger on Bollinger Bands"
+      concept: "Original Bollinger Bands methodology"
+
+keywords:
+  - "Bollinger Bands"
+  - "mean reversion"
+  - "oversold"
+  - "overbought"
+  - "standard deviation"
+  - "moving average"
+
+prerequisites:
+  - adf_pvalue_max: 0.05
+    description: "Price series should be stationary (ADF test)"
+  - half_life_max_days: 30
+    description: "Mean reversion half-life < 30 days"
+  - avg_daily_volume_min: 500000
+    description: "Minimum liquidity"
+  - volatility_regime: "normal"
+    description: "Avoid during extreme volatility"
+
+indicator_parameters:
+  moving_average:
+    type: "SMA"
+    period: 20
+    description: "20-day simple moving average"
+
+  standard_deviation:
+    period: 20
+    multiplier: 2.0
+    description: "2 standard deviations for bands"
+
+  bollinger_bands:
+    upper: "SMA(20) + 2 * StdDev(20)"
+    middle: "SMA(20)"
+    lower: "SMA(20) - 2 * StdDev(20)"
+    reference: "Standard Bollinger Band construction"
+
+setup_criteria:
+  - "Calculate 20-day SMA and standard deviation"
+  - "Construct upper and lower Bollinger Bands"
+  - "Check half-life of mean reversion"
+  - "Verify price is not in strong trend (ADX < 25)"
+  - "Confirm volume is within normal range"
+
+entry_rules:
+  - trigger: "Price closes below lower Bollinger Band"
+    action: "Buy long position"
+    confirmation: "RSI < 30 for additional oversold confirmation"
+    position_size: "Based on z-score magnitude"
+    reference: "Chan - z-score entry signals"
+
+  - trigger: "Price closes above upper Bollinger Band"
+    action: "Sell short position"
+    confirmation: "RSI > 70 for additional overbought confirmation"
+    note: "Less reliable in uptrending markets"
+
+  - trigger: "Z-score > 2.5 (extreme deviation)"
+    action: "Larger position size"
+    scaling: "Scale position with z-score"
+
+exit_rules:
+  - type: "mean_reversion"
+    condition: "Price returns to middle band (20-SMA)"
+    description: "Primary exit on mean reversion"
+    reference: "Classic mean reversion exit"
+
+  - type: "partial_profit"
+    condition: "Price reaches opposite band"
+    description: "Take partial profits at opposite extreme"
+
+  - type: "stop_loss"
+    condition: "Price extends 3 std deviations"
+    description: "Cut loss if deviation continues"
+    max_loss_pct: 10
+
+  - type: "time_stop"
+    condition: "Position held > 2x half-life"
+    description: "Exit if reversion taking too long"
+    reference: "Chan - half-life based exits"
+
+half_life_calculation:
+  method: "Ornstein-Uhlenbeck regression"
+  formula: "half_life = -log(2) / theta"
+  lookback: 252
+  reference: "Quantitative Trading Example 7.5"
+
+risk_management:
+  position_sizing: "Kelly formula or z-score based"
+  max_position_pct: 5.0
+  stop_loss_pct: 10.0
+  correlation_limit: "Max 0.50 correlation between positions"
+  sector_limit: "Max 25% in any sector"
+  reference: "Chan - Kelly formula for mean reversion"
+
+additional_filters:
+  trend_filter:
+    indicator: "ADX"
+    threshold: 25
+    rule: "Only trade when ADX < 25 (no strong trend)"
+
+  volume_filter:
+    rule: "Volume > 50% of 20-day average"
+
+  volatility_filter:
+    rule: "VIX < 30 (avoid extreme regimes)"
+
+backtest_parameters:
+  lookback_years: 10
+  rebalance: "daily"
+  transaction_cost_bps: 10
+  slippage_bps: 5
+  benchmark: "Buy-and-hold SPY"
+
+statistics:
+  expected_sharpe: "0.8-1.5"
+  win_rate: "55-65%"
+  typical_hold_time: "5-15 days"
+  avg_profit_per_trade: "1-3%"
+  max_drawdown: "10-15%"
+  reference: "Mean reversion research"
+
+# Judge evaluation criteria for this strategy
+judge_criteria:
+  required_fields:
+    - "indicator_parameters with MA period and std multiplier"
+    - "entry_rules with z-score or band threshold"
+    - "exit_rules with mean reversion target"
+    - "half_life_calculation for mean reversion speed"
+    - "risk_management with stop loss and position sizing"
+
+  quality_checks:
+    - check: "Bollinger Band parameters"
+      description: "Must specify MA period (e.g., 20) and std multiplier (e.g., 2)"
+      weight: 15
+
+    - check: "Entry threshold numeric"
+      description: "Must have specific z-score or band deviation for entry"
+      weight: 15
+
+    - check: "Mean reversion exit"
+      description: "Must define exit at middle band or specific z-score"
+      weight: 15
+
+    - check: "Half-life analysis"
+      description: "Must calculate or estimate mean reversion half-life"
+      weight: 10
+
+    - check: "Stationarity test"
+      description: "Should reference ADF test or stationarity requirement"
+      weight: 10
+
+    - check: "Trend filter"
+      description: "Must have filter to avoid trading in strong trends (e.g., ADX)"
+      weight: 10
+
+    - check: "Stop loss defined"
+      description: "Must have stop at extended deviation (e.g., 3 std)"
+      weight: 15
+
+    - check: "Position sizing method"
+      description: "Must specify Kelly, z-score based, or fixed sizing"
+      weight: 10
+
+  minimum_score: 75
+  critical_fields:
+    - "indicator_parameters"
+    - "entry_rules"
+    - "exit_rules"
+    - "risk_management"
+
+examples:
+  - symbol: "XLF (Financials ETF)"
+    description: >
+      XLF at $35, 20-SMA = $36, lower band = $34. Price drops to
+      $33.50 (below lower band). Z-score = -2.1. Enter long.
+      Exit when price returns to $36 (middle band). Hold time
+      ~8 days. Profit ~7%.

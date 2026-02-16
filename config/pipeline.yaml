@@ -6,6 +6,7 @@
 # - Execution modes: sequential, parallel, conditional, ensemble
 # - Aggregation strategies: merge, synthesis, voting, weighted_voting, select_first
 # - TT2 strategy integration
+# - Judge evaluation with retry logic
 
 name: "trading-strategy-generator"
 version: "2.0"
@@ -24,6 +25,13 @@ total_timeout_seconds: 3600
 # Knowledge base integration
 knowledge_base: "src/knowledge/strategies"
 enable_tt2_strategies: true
+
+# Judge settings (global defaults, can be overridden per stage)
+# Judge is ENABLED BY DEFAULT - AI outputs are evaluated and retried if below threshold
+judge_defaults:
+  enabled: true            # Enabled by default for all stages
+  threshold: 75            # Score required to pass (0-100)
+  max_retries: 3           # Max retry attempts before giving up
 
 # Pipeline stages
 stages:
@@ -119,7 +127,7 @@ stages:
         template: "evaluation-agent"
         enabled: true
 
-  # Stage 6: Strategy Specification
+  # Stage 6: Strategy Specification (with judge evaluation)
   - stage_id: 6
     name: "strategy-specification"
     description: "Create complete strategy specification document"
@@ -128,6 +136,18 @@ stages:
       - node_id: "strategy-spec"
         template: "strategy-specification-agent"
         enabled: true
+    # Judge evaluates completeness and quality of strategy spec
+    judge:
+      enabled: true
+      threshold: 75
+      max_retries: 3
+      expected_schema:
+        required_fields:
+          - name
+          - entry_rules
+          - exit_rules
+          - position_sizing
+          - risk_management
 
   # Stage 7: Implementation Plan
   - stage_id: 7
@@ -159,7 +179,7 @@ stages:
         template: "validation-agent"
         enabled: true
 
-  # Stage 10: Code Generation
+  # Stage 10: Code Generation (with judge evaluation)
   - stage_id: 10
     name: "code-generation"
     description: "Generate executable Python code"
@@ -168,3 +188,12 @@ stages:
       - node_id: "code-generation"
         template: "code-generation-agent"
         enabled: true
+    # Judge evaluates code quality and completeness
+    judge:
+      enabled: true
+      threshold: 80  # Higher threshold for code
+      max_retries: 3
+      expected_schema:
+        required_fields:
+          - strategy_code
+          - all_files

@@ -163,6 +163,55 @@ statistics:
   impact: "Dilution destroys more small-cap longs than any other factor"
   best_use: "Pre-trade screening for longs, setup identification for shorts"
 
+# Judge evaluation criteria for this strategy
+judge_criteria:
+  required_fields:
+    - "dilution_types with severity levels"
+    - "sec_filings_to_monitor with actions"
+    - "red_flags categorized by severity"
+    - "analysis_checklist for due diligence"
+    - "output_schema with risk levels"
+
+  quality_checks:
+    - check: "Dilution types defined"
+      description: "Must list dilution types (ATM, convertible, toxic, warrants)"
+      weight: 15
+
+    - check: "Severity levels"
+      description: "Must categorize dilution by severity (critical, high, moderate)"
+      weight: 15
+
+    - check: "SEC filings listed"
+      description: "Must list relevant SEC filings (S-1, S-3, 8-K, 10-K)"
+      weight: 15
+
+    - check: "Warning signs per type"
+      description: "Must list warning signs for each dilution type"
+      weight: 10
+
+    - check: "Red flags categorized"
+      description: "Must categorize red flags by severity level"
+      weight: 10
+
+    - check: "Analysis checklist"
+      description: "Must include due diligence checklist items"
+      weight: 15
+
+    - check: "Trading implications"
+      description: "Must explain implications for longs and shorts"
+      weight: 10
+
+    - check: "Output schema"
+      description: "Must define output format with risk levels"
+      weight: 10
+
+  minimum_score: 75
+  critical_fields:
+    - "dilution_types"
+    - "sec_filings_to_monitor"
+    - "red_flags"
+    - "analysis_checklist"
+
 examples:
   - symbol: "Example"
     description: >

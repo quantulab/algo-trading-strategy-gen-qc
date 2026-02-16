@@ -104,6 +104,55 @@ statistics:
   risk_reward: "2:1 to 5:1"
   best_market: "Bull market with active small-caps"
 
+# Judge evaluation criteria for this strategy
+judge_criteria:
+  required_fields:
+    - "prerequisites with previous_run_pct_min (300%+)"
+    - "setup_criteria for first red day identification"
+    - "entry_rules with morning high break"
+    - "exit_rules with red day low stop"
+    - "key_levels_to_watch for support"
+
+  quality_checks:
+    - check: "300%+ run prerequisite"
+      description: "Must require stock ran at least 300%"
+      weight: 15
+
+    - check: "First red day condition"
+      description: "Must require first red day after the run"
+      weight: 15
+
+    - check: "Entry on morning high break"
+      description: "Must specify entry on break of initial morning high"
+      weight: 15
+
+    - check: "Stop below red day low"
+      description: "Must define stop below pullback day low"
+      weight: 15
+
+    - check: "Key support levels"
+      description: "Must list key levels to watch (VWAP, PDL, MAs)"
+      weight: 10
+
+    - check: "Psychology section"
+      description: "Should explain buyer/shorter behavior"
+      weight: 10
+
+    - check: "Avoid conditions"
+      description: "Must list when NOT to take the trade (dilution, high volume pullback)"
+      weight: 10
+
+    - check: "Risk/reward ratio"
+      description: "Must include expected risk/reward (2:1 to 5:1)"
+      weight: 10
+
+  minimum_score: 75
+  critical_fields:
+    - "prerequisites"
+    - "entry_rules"
+    - "exit_rules"
+    - "key_levels_to_watch"
+
 examples:
   - symbol: "Example"
     description: >

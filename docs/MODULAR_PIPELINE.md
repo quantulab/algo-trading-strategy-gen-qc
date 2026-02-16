@@ -19,6 +19,7 @@ This document explains how to use and customize the modular, plug-and-play pipel
 - [Swapping and Adding Nodes](#swapping-and-adding-nodes)
 - [Adding Custom Strategies](#adding-custom-strategies)
 - [Advanced Configuration](#advanced-configuration)
+- [Judge Evaluation System](#judge-evaluation-system)
 
 ---
 
@@ -624,6 +625,113 @@ nodes:
     model: "claude-opus-4-20250514"  # Use Opus for this node
     max_tokens: 16384
     timeout_seconds: 600
+```
+
+---
+
+## Judge Evaluation System
+
+The pipeline includes a judge/evaluator system that examines, scores, and provides feedback on AI model outputs with automatic retry logic. **The judge is enabled by default.**
+
+### Overview
+
+The judge system:
+- **Evaluates outputs** on completeness, accuracy, coherence, and actionability
+- **Scores outputs** from 0-100
+- **Retries automatically** if score is below threshold (up to 3 times)
+- **Provides feedback** to improve subsequent attempts
+
+### Default Behavior
+
+The judge is **enabled by default** with these settings:
+- **Threshold**: 75/100 (outputs must score at least 75 to pass)
+- **Max Retries**: 3 attempts before accepting best result
+- **Evaluation**: All 4 dimensions (completeness, accuracy, coherence, actionability)
+
+### Configuring the Judge
+
+#### Via CLI:
+
+```bash
+# Run with default judge (enabled, threshold=75, retries=3)
+uv run python main.py "strategy idea"
+
+# Disable judge if needed
+uv run python main.py "strategy idea" --disable-judge
+
+# Custom threshold and retries
+uv run python main.py "strategy idea" --judge-threshold 80 --judge-retries 5
+```
+
+#### Via Pipeline YAML:
+
+```yaml
+# Global judge defaults
+judge_defaults:
+  enabled: false
+  threshold: 75
+  max_retries: 3
+
+stages:
+  - stage_id: 6
+    name: "strategy-specification"
+    nodes:
+      - node_id: "strategy-spec"
+        template: "strategy-specification-agent"
+    # Enable judge for this specific stage
+    judge:
+      enabled: true
+      threshold: 75
+      max_retries: 3
+      expected_schema:
+        required_fields:
+          - name
+          - entry_rules
+          - exit_rules
+          - position_sizing
+```
+
+### How It Works
+
+1. **Execute Stage** - Run all nodes in the stage normally
+2. **Judge Evaluation** - Judge agent scores the output (0-100)
+3. **Pass/Fail Decision** - If score >= threshold, pass; otherwise retry
+4. **Retry with Feedback** - On failure, re-run with judge feedback included
+5. **Best Result** - After max retries, return the best scoring output
+
+### Judge Scoring
+
+The judge evaluates four dimensions (each 0-25 points):
+
+| Dimension | Description |
+|-----------|-------------|
+| Completeness | Are all required fields present? |
+| Accuracy | Is information factually correct? |
+| Coherence | Is output logically structured? |
+| Actionability | Can output be directly used? |
+
+### Score Ranges
+
+| Score | Status | Action |
+|-------|--------|--------|
+| 90-100 | Excellent | Pass |
+| 75-89 | Good | Pass (default threshold) |
+| 60-74 | Acceptable | Retry |
+| 40-59 | Poor | Retry |
+| 0-39 | Fail | Retry |
+
+### Custom Judge Template
+
+Create a custom judge by modifying `src/templates/judge-evaluator-agent.md`.
+
+### Example Output
+
+```
+Stage 6: strategy-specification
+  [Judge] Attempt 1: Score 68/100 - RETRY
+    Issues: 2 total (1 major/critical)
+  [Judge] Attempt 2: Score 82/100 - PASS
+  Judge: Score 82/100 (PASS) [2 attempts]
 ```
 
 ---

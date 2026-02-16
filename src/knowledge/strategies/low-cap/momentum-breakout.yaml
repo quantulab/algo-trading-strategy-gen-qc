@@ -1,0 +1,184 @@
+# Low Cap Momentum Breakout Strategy
+# Based on: ML for Algo Trading + Quantitative Trading concepts
+
+strategy_id: "low-cap-momentum-breakout"
+name: "Low Cap Momentum Breakout"
+source: "ML for Algo Trading / Quantitative Trading"
+category: "long"
+market_cap: "low"
+description: >
+  Captures momentum breakouts in low-cap stocks by combining technical
+  breakout signals with volume confirmation and regime detection.
+  Uses ML-enhanced signal generation for better timing.
+
+keywords:
+  - "momentum"
+  - "breakout"
+  - "low cap"
+  - "volume surge"
+  - "regime"
+  - "small cap"
+
+prerequisites:
+  - market_cap_max_millions: 300
+    description: "Low cap stocks under $300M"
+  - avg_daily_volume_min: 500000
+    description: "Minimum liquidity requirement"
+  - relative_volume_min: 2.0
+    description: "Volume must be 2x average"
+  - regime: "bullish"
+    description: "Stock must be in bullish regime"
+
+setup_criteria:
+  - "Stock breaking out of consolidation range"
+  - "Volume surge confirms breakout (2x+ average)"
+  - "Regime indicator shows bullish state"
+  - "No active dilution or toxic financing"
+  - "Relative strength vs sector is positive"
+
+regime_detection:
+  method: "floor_ceiling"
+  description: >
+    Use floor/ceiling method from Algorithmic Short Selling:
+    Bullish when price makes higher highs above previous ceiling.
+    Bearish when price makes lower lows below previous floor.
+  lookback_periods:
+    short: 5
+    medium: 21
+    long: 63
+
+entry_rules:
+  - trigger: "Break above 20-day high with volume > 2x average"
+    confirmation: "Regime is bullish, RSI not overbought (< 80)"
+    ml_enhancement: "Use ML classifier to confirm breakout quality"
+
+  - trigger: "Break above VWAP with increasing volume"
+    confirmation: "First breakout attempt of the day"
+    timing: "First 2 hours of trading"
+
+  - trigger: "Gap up open with volume surge"
+    confirmation: "Gap > 5%, holds above VWAP first 15 min"
+    timing: "Opening range"
+
+exit_rules:
+  - type: "stop_loss"
+    condition: "Break below entry candle low"
+    max_loss_pct: 8
+    description: "Technical stop below entry"
+
+  - type: "trailing_stop"
+    condition: "Trail 2 ATR below price"
+    description: "Let winners run with trailing stop"
+
+  - type: "profit_target"
+    condition: "50% measured move"
+    description: "Take partial profits at target"
+
+  - type: "time_stop"
+    condition: "No follow-through in 30 minutes"
+    description: "Exit if momentum stalls"
+
+risk_management:
+  golden_rule: "Never add to losing position"
+  position_sizing: "Risk 1% of capital per trade"
+  max_position_pct_adv: 5.0
+  max_loss_per_trade: "8%"
+  check_dilution: true
+
+ml_signals:
+  features:
+    - "Relative volume (current/20-day avg)"
+    - "Price momentum (ROC 5, 10, 20)"
+    - "Volume trend (volume SMA ratio)"
+    - "Regime state (bullish/bearish/neutral)"
+    - "RSI divergence"
+    - "Breakout quality score"
+  model: "Random Forest or XGBoost classifier"
+  target: "Next day return > 3%"
+
+ideal_conditions:
+  - "Strong sector momentum"
+  - "Market in risk-on mode"
+  - "Low float (< 20M shares)"
+  - "Catalyst behind the move"
+  - "Clean chart pattern (consolidation)"
+
+avoid_when:
+  - "Active dilution (ATM, convertibles)"
+  - "Regime is bearish or inconclusive"
+  - "Volume declining on breakout"
+  - "Extended from moving averages (> 20%)"
+  - "Market in risk-off mode"
+
+timeframes:
+  primary: "15m"
+  secondary: ["5m", "60m", "daily"]
+
+statistics:
+  typical_hold_time: "2 hours to 2 days"
+  win_rate_estimate: "45-55%"
+  risk_reward: "2:1 to 3:1"
+  best_market: "Bull market with active small caps"
+
+backtest_parameters:
+  lookback_days: 252
+  transaction_cost_bps: 20
+  slippage_bps: 30
+  minimum_trades: 50
+
+# Judge evaluation criteria for this strategy
+judge_criteria:
+  required_fields:
+    - "prerequisites with market_cap and volume requirements"
+    - "regime_detection method and parameters"
+    - "entry_rules with volume confirmation"
+    - "exit_rules with stop loss and trailing stop"
+    - "ml_signals with features and model type"
+
+  quality_checks:
+    - check: "Market cap limits"
+      description: "Must specify max market cap (under $300M for low cap)"
+      weight: 10
+
+    - check: "Volume confirmation"
+      description: "Must require relative volume > 2x on breakout"
+      weight: 15
+
+    - check: "Regime detection"
+      description: "Must include regime detection method (floor/ceiling, MA crossover)"
+      weight: 15
+
+    - check: "ML enhancement"
+      description: "Must list ML features and model type for signal enhancement"
+      weight: 10
+
+    - check: "Entry triggers"
+      description: "Must define specific breakout triggers with confirmation"
+      weight: 15
+
+    - check: "Stop loss defined"
+      description: "Must have stop loss with max loss percentage"
+      weight: 15
+
+    - check: "Dilution check"
+      description: "Must mention checking for dilution risk"
+      weight: 10
+
+    - check: "Ideal/avoid conditions"
+      description: "Must list when to take and avoid trades"
+      weight: 10
+
+  minimum_score: 75
+  critical_fields:
+    - "prerequisites"
+    - "entry_rules"
+    - "exit_rules"
+    - "regime_detection"
+
+examples:
+  - symbol: "Example"
+    description: >
+      $150M market cap stock consolidates between $3-$3.50 for 2 weeks.
+      Breaks above $3.50 on 3x volume with bullish regime confirmed.
+      Entry at $3.55, stop at $3.25 (8%), target $4.20 (18%).
+      ML model confirms 72% breakout quality score.

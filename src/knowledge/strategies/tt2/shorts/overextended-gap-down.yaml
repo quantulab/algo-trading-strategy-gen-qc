@@ -109,6 +109,55 @@ statistics:
   risk_reward: "2:1 to 3:1"
   best_setup: "Gap down after doji day 1"
 
+# Judge evaluation criteria for this strategy
+judge_criteria:
+  required_fields:
+    - "prerequisites with gap_down and overextended conditions"
+    - "setup_criteria for gap identification"
+    - "entry_rules with opening drive triggers"
+    - "exit_rules with previous close as stop"
+    - "gap_analysis with gap type classification"
+
+  quality_checks:
+    - check: "Gap down requirement"
+      description: "Must require gap down from previous close"
+      weight: 15
+
+    - check: "Overextended prerequisite"
+      description: "Must specify stock was overextended (50%+ run)"
+      weight: 10
+
+    - check: "Previous close as stop"
+      description: "Must use previous day close as defined stop level"
+      weight: 15
+
+    - check: "Entry timing"
+      description: "Must specify entry timing (first 15 min, VWAP rejection)"
+      weight: 15
+
+    - check: "Gap analysis types"
+      description: "Should classify gap types (exhaustion, continuation, news)"
+      weight: 10
+
+    - check: "Golden rule stated"
+      description: "Must include 'never add to losing position' rule"
+      weight: 10
+
+    - check: "Profit targets"
+      description: "Must define targets (gap fill, previous day low)"
+      weight: 15
+
+    - check: "Avoid conditions"
+      description: "Must list conditions when NOT to take the trade"
+      weight: 10
+
+  minimum_score: 75
+  critical_fields:
+    - "prerequisites"
+    - "entry_rules"
+    - "exit_rules"
+    - "gap_analysis"
+
 examples:
   - symbol: "Example"
     description: >

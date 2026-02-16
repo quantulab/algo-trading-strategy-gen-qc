@@ -87,6 +87,55 @@ statistics:
   risk_reward: "2:1 to 3:1"
   best_market: "Momentum market with active small-caps"
 
+# Judge evaluation criteria for this strategy
+judge_criteria:
+  required_fields:
+    - "prerequisites with day_of_move minimum"
+    - "setup_criteria for identifying multi-day runners"
+    - "entry_rules with specific triggers"
+    - "exit_rules with stop loss conditions"
+    - "risk_management with golden rule"
+
+  quality_checks:
+    - check: "Day 2+ requirement"
+      description: "Must specify minimum day of move (Day 2 or later)"
+      weight: 15
+
+    - check: "Entry triggers defined"
+      description: "Must have specific entry triggers (failed breakout, break of PDL, etc.)"
+      weight: 15
+
+    - check: "Stop loss defined"
+      description: "Must have stop at HOD or PDH with max loss percentage"
+      weight: 15
+
+    - check: "Profit targets specified"
+      description: "Must define profit targets (VWAP, PDC)"
+      weight: 10
+
+    - check: "Golden rule stated"
+      description: "Must include 'never add to losing position' rule"
+      weight: 15
+
+    - check: "Avoid conditions"
+      description: "Must list conditions when NOT to take the trade"
+      weight: 10
+
+    - check: "Timeframes specified"
+      description: "Must define primary and secondary timeframes"
+      weight: 10
+
+    - check: "Risk/reward ratio"
+      description: "Must include expected risk/reward ratio"
+      weight: 10
+
+  minimum_score: 75
+  critical_fields:
+    - "prerequisites"
+    - "entry_rules"
+    - "exit_rules"
+    - "risk_management"
+
 examples:
   - symbol: "Example"
     description: >

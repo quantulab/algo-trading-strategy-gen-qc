@@ -1,0 +1,195 @@
+# Low Cap Parabolic Short Strategy
+# Based on: Algorithmic Short Selling with Python + TT2 concepts
+
+strategy_id: "low-cap-parabolic-short"
+name: "Low Cap Parabolic Short"
+source: "Algorithmic Short Selling with Python"
+category: "short"
+market_cap: "low"
+description: >
+  Short stocks that have gone parabolic (100%+ in days) and show
+  exhaustion signals. Uses relative weakness methodology and regime
+  detection to time entries on day 2+ of the move.
+
+keywords:
+  - "parabolic"
+  - "short"
+  - "exhaustion"
+  - "day 2"
+  - "relative weakness"
+  - "overextended"
+
+prerequisites:
+  - recent_gain_pct_min: 100
+    description: "Stock has run 100%+ in recent days"
+  - day_of_move_min: 2
+    description: "Day 2+ of the parabolic move"
+  - relative_weakness: true
+    description: "Showing relative weakness vs sector"
+  - shares_available_short: true
+    description: "Borrow available"
+
+setup_criteria:
+  - "100%+ run in 1-5 days"
+  - "Day 2+ of move (frontside is over)"
+  - "Showing exhaustion (long upper wicks, dojis)"
+  - "Relative weakness emerging vs benchmark"
+  - "Volume declining from peak"
+
+relative_weakness_method:
+  description: >
+    From Algorithmic Short Selling: Compare stock performance
+    relative to benchmark. When a stock that was outperforming
+    starts underperforming, it signals distribution.
+  benchmark: "QQQ or sector ETF"
+  lookback: 10
+  signal: "Relative series crossing below 0 or declining"
+
+regime_detection:
+  method: "moving_average_crossover"
+  short_ma: 5
+  long_ma: 21
+  signal: "Short MA crosses below long MA"
+
+entry_rules:
+  - trigger: "Break below prior day's low"
+    confirmation: "Relative weakness confirmed, regime turning bearish"
+    timing: "After first 30 minutes"
+
+  - trigger: "Failed breakout to new high"
+    confirmation: "Red candle after new high attempt"
+    timing: "Morning session"
+
+  - trigger: "Break below VWAP after morning bounce"
+    confirmation: "Bounce rejected, volume increasing on decline"
+
+exit_rules:
+  - type: "stop_loss"
+    condition: "New high of day"
+    max_loss_pct: 12
+    description: "Exit if makes new HOD"
+
+  - type: "stop_loss"
+    condition: "Prior day high"
+    description: "Hard stop at PDH"
+
+  - type: "profit_target"
+    condition: "50% retracement of move"
+    description: "Cover portion at 50% retrace"
+
+  - type: "trailing_stop"
+    condition: "Trail above prior candle highs"
+    description: "Let it ride on strong fade"
+
+risk_management:
+  golden_rule: "Never add to losing short position"
+  position_sizing: "chart-point-based"
+  max_loss_pct: 12
+  cover_into_flushes: true
+  avoid_squeeze_conditions: true
+
+gain_expectancy:
+  description: >
+    From Algo Short Selling: Trading edge = (Win% × Avg Win) - (Loss% × Avg Loss)
+    Optimize by cutting losers quickly and letting winners run.
+  target_win_rate: 0.45
+  target_avg_win_loss_ratio: 2.5
+
+ideal_conditions:
+  - "Day 2-4 of parabolic move"
+  - "Previous day showed exhaustion"
+  - "Sector/market weak"
+  - "No positive catalyst"
+  - "Easy borrow available"
+  - "Volume declining"
+
+avoid_when:
+  - "Day 1 of move (too risky)"
+  - "Fresh positive news/catalyst"
+  - "Hard to borrow situation"
+  - "Short squeeze forming"
+  - "Strong sector momentum"
+
+position_sizing_formula:
+  description: "Risk-based position sizing"
+  formula: "shares = risk_dollars / (entry_price - stop_price)"
+  example:
+    risk_dollars: 500
+    entry_price: 8.00
+    stop_price: 9.00
+    shares: 500
+
+timeframes:
+  primary: "5m"
+  secondary: ["1m", "15m", "daily"]
+
+statistics:
+  typical_hold_time: "2-8 hours"
+  win_rate_estimate: "45-50%"
+  risk_reward: "2:1 to 4:1"
+  best_market: "Choppy or bearish market"
+
+short_squeeze_warning:
+  indicators:
+    - "Short interest > 30%"
+    - "Cost to borrow > 50%"
+    - "Tiny float with high demand"
+  action: "Reduce size or skip trade"
+
+# Judge evaluation criteria for this strategy
+judge_criteria:
+  required_fields:
+    - "prerequisites with recent_gain_pct_min and day_of_move"
+    - "relative_weakness_method with benchmark"
+    - "regime_detection for bearish confirmation"
+    - "entry_rules with confirmation signals"
+    - "exit_rules with stop loss at HOD or PDH"
+    - "short_squeeze_warning indicators"
+
+  quality_checks:
+    - check: "100%+ run prerequisite"
+      description: "Must require minimum 100% recent gain"
+      weight: 15
+
+    - check: "Day 2+ requirement"
+      description: "Must specify minimum day of move (Day 2+)"
+      weight: 15
+
+    - check: "Relative weakness method"
+      description: "Must define relative weakness vs benchmark"
+      weight: 15
+
+    - check: "Entry confirmation"
+      description: "Must require confirmation (failed breakout, VWAP break)"
+      weight: 10
+
+    - check: "Stop loss defined"
+      description: "Must have stop at HOD/PDH with 12% max loss"
+      weight: 15
+
+    - check: "Gain expectancy formula"
+      description: "Should include win rate and risk/reward targets"
+      weight: 10
+
+    - check: "Short squeeze warning"
+      description: "Must list squeeze indicators and avoidance rules"
+      weight: 10
+
+    - check: "Golden rule stated"
+      description: "Must include 'never add to losing position' rule"
+      weight: 10
+
+  minimum_score: 75
+  critical_fields:
+    - "prerequisites"
+    - "relative_weakness_method"
+    - "entry_rules"
+    - "exit_rules"
+
+examples:
+  - symbol: "Example"
+    description: >
+      Stock runs from $2 to $6 (200%) in 3 days. Day 4 opens at $6.50,
+      fails to break $7, and starts fading. Relative weakness vs QQQ
+      emerges. Short at $6.20 on VWAP break, stop at $7.00 (PDH),
+      target $4.50. Risk $0.80, reward $1.70 = 2.1:1.

@@ -1,0 +1,45 @@
+# Mid Cap Strategies Index
+# Market Cap: $300M - $10B
+#
+# Strategies optimized for mid-cap equities balancing liquidity
+# with growth potential, using factor models and relative strength.
+
+category: "mid-cap"
+market_cap_min_millions: 300
+market_cap_max_billions: 10
+description: >
+  Mid cap strategies leverage factor-based approaches, sector rotation,
+  and relative strength methodologies. Better liquidity than small caps
+  with more growth potential than large caps.
+
+sources:
+  - "Machine Learning for Algorithmic Trading (Jansen)"
+  - "Advances in Financial Machine Learning (López de Prado)"
+  - "Quantitative Trading (Chan)"
+  - "Algorithmic Short Selling with Python"
+
+core_principles:
+  - "Factor exposure drives returns (momentum, value, quality)"
+  - "Relative strength identifies leaders and laggards"
+  - "Sector rotation captures macro trends"
+  - "Mean reversion works within sectors"
+  - "Cointegration for pairs trading"
+
+strategies:
+  longs:
+    - mid-cap-momentum-factor
+    - mid-cap-quality-growth
+    - mid-cap-sector-rotation
+    - mid-cap-relative-strength
+
+  shorts:
+    - mid-cap-relative-weakness
+    - mid-cap-factor-short
+    - mid-cap-mean-reversion-short
+
+risk_parameters:
+  max_position_pct_portfolio: 8.0
+  max_sector_exposure_pct: 25.0
+  max_loss_per_trade_pct: 5.0
+  max_drawdown_pct: 15.0
+  rebalance_frequency: "weekly"

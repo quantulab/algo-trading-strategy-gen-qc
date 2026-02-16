@@ -1,0 +1,206 @@
+# Delta-Neutral Gamma Scalping Strategy
+# Profit from volatility through dynamic delta hedging
+
+strategy_id: "options-gamma-scalping"
+name: "Delta-Neutral Gamma Scalping"
+source: "Dynamic Hedging (Taleb) + Volatility Trading (Sinclair)"
+category: "delta_neutral"
+asset_class: "options"
+description: >
+  Buy options to acquire positive gamma, then profit by dynamically
+  delta hedging as the underlying moves. Makes money from realized
+  volatility exceeding implied volatility paid.
+
+references:
+  books:
+    - title: "Dynamic Hedging"
+      author: "Nassim Taleb"
+      concept: "Core gamma scalping methodology"
+      quote: "Gamma scalping allows you to profit from volatility itself"
+
+    - title: "Volatility Trading"
+      author: "Euan Sinclair"
+      chapter: "Market Making and Dynamic Hedging"
+      concept: "Gamma scalping as volatility trade"
+
+    - title: "Option Volatility and Pricing"
+      author: "Sheldon Natenberg"
+      concept: "Greeks and dynamic hedging"
+
+  academic:
+    - author: "Bakshi & Kapadia (2003)"
+      title: "Delta-Hedged Gains"
+      concept: "Framework for hedged options returns"
+
+keywords:
+  - "gamma scalping"
+  - "delta hedging"
+  - "long gamma"
+  - "realized volatility"
+  - "volatility trading"
+  - "dynamic hedging"
+
+prerequisites:
+  - rv_iv_ratio_min: 1.0
+    description: "Expect RV > IV (underpriced vol)"
+  - underlying_liquidity_high: true
+    description: "Need very liquid underlying for frequent hedging"
+  - option_liquidity_high: true
+    description: "Need tight bid-ask on options"
+  - event_catalyst: true
+    description: "Catalyst for volatility expansion expected"
+
+gamma_scalping_mechanics:
+  initial_position:
+    action: "Buy ATM straddle or strangle"
+    delta: "Delta hedge to neutral immediately"
+
+  profit_source:
+    description: "Realized gamma profits - theta paid"
+    formula: "Gamma * (price_change)^2 / 2 - theta * days"
+    reference: "Taleb - gamma P&L formula"
+
+  rehedge_trigger:
+    method: "Fixed delta band or time-based"
+    delta_band: 0.10
+    time_based: "Every 2 hours during market hours"
+
+setup_criteria:
+  - "Identify underlying with expected volatility catalyst"
+  - "Check RV vs IV - prefer RV > IV scenarios"
+  - "Ensure sufficient liquidity for hedging"
+  - "Calculate breakeven realized vol"
+  - "Size position based on gamma exposure"
+
+entry_rules:
+  - trigger: "Expected RV > IV by 20%+"
+    action: "Buy ATM straddle"
+    hedge: "Immediately delta hedge with shares"
+    position_size: "Based on gamma dollar exposure"
+    reference: "Sinclair - entry on vol mispricing"
+
+  - trigger: "Event approaching (earnings, FDA, etc.)"
+    action: "Buy straddle 5-10 days before event"
+    note: "Timing critical - IV often rises into events"
+    reference: "Event volatility trading"
+
+exit_rules:
+  - type: "event_exit"
+    condition: "After event occurs"
+    description: "Close after volatility catalyst realized"
+
+  - type: "vol_crush"
+    condition: "IV drops significantly"
+    description: "Exit if vol premium evaporates"
+
+  - type: "theta_burn"
+    condition: "Position down 50% from theta"
+    description: "Cut losses if no movement materializes"
+    max_loss_pct: 50
+
+  - type: "time_exit"
+    condition: "10 DTE remaining"
+    description: "Close before gamma accelerates losses"
+
+hedging_methodology:
+  method: "Delta-band rehedging"
+  delta_threshold: 0.10
+  hedge_instrument: "Underlying shares or futures"
+  rehedge_frequency: "When delta drifts beyond band"
+
+  scalping_mechanics:
+    up_move: "Sell shares to reduce long delta"
+    down_move: "Buy shares to reduce short delta"
+    profit: "Accumulated from buy-low, sell-high hedging"
+
+  reference: "Taleb - Dynamic Hedging Chapter 12"
+
+breakeven_analysis:
+  formula: "Breakeven RV = IV * sqrt(1 + transaction_costs)"
+  typical_breakeven: "RV needs to exceed IV by 10-20%"
+  transaction_cost_impact: "Significant - minimize hedging costs"
+
+risk_management:
+  max_position_size: "3% portfolio risk"
+  max_gamma_exposure: "$5,000 per 1% move"
+  theta_budget: "Max 0.5% portfolio per day"
+  hedge_cost_limit: "Track cumulative hedging costs"
+  reference: "Position sizing based on gamma dollar"
+
+greek_profile:
+  delta: "Target zero (neutral)"
+  gamma: "Positive (profits from moves)"
+  theta: "Negative (paying time decay)"
+  vega: "Positive (benefits from IV increase)"
+
+backtest_parameters:
+  lookback_years: 5
+  hedge_frequency: "hourly simulation"
+  transaction_cost_bps: 5
+  include_bid_ask: true
+  vol_model: "Realized vs implied comparison"
+
+statistics:
+  expected_sharpe: "0.5-1.0 (high variance)"
+  win_rate: "40-50%"
+  typical_duration: "5-30 days"
+  avg_profit_on_wins: "Large (2-5x theta paid)"
+  avg_loss_on_losses: "Theta decay (30-50%)"
+  reference: "Gamma scalping has low win rate, high payoff"
+
+# Judge evaluation criteria for this strategy
+judge_criteria:
+  required_fields:
+    - "entry_rules with RV vs IV comparison"
+    - "hedging_methodology with delta threshold"
+    - "breakeven_analysis with RV requirement"
+    - "exit_rules for event and time-based exits"
+    - "risk_management with gamma dollar limits"
+
+  quality_checks:
+    - check: "RV vs IV entry signal"
+      description: "Must specify expected RV > IV ratio for entry"
+      weight: 15
+
+    - check: "Delta rehedge threshold"
+      description: "Must define delta band for rehedging (e.g., 0.10)"
+      weight: 15
+
+    - check: "Hedge instrument specified"
+      description: "Must specify shares, futures, or options for hedging"
+      weight: 10
+
+    - check: "Breakeven RV calculated"
+      description: "Must show breakeven realized vol calculation"
+      weight: 15
+
+    - check: "Theta budget defined"
+      description: "Must limit daily theta decay as % of portfolio"
+      weight: 10
+
+    - check: "Gamma dollar exposure"
+      description: "Must quantify P&L per 1% underlying move"
+      weight: 15
+
+    - check: "Exit triggers complete"
+      description: "Must have event exit, vol crush exit, theta burn exit"
+      weight: 10
+
+    - check: "Transaction cost awareness"
+      description: "Must account for hedging costs in breakeven"
+      weight: 10
+
+  minimum_score: 75
+  critical_fields:
+    - "entry_rules"
+    - "hedging_methodology"
+    - "breakeven_analysis"
+    - "risk_management"
+
+examples:
+  - underlying: "AAPL before earnings"
+    description: >
+      AAPL at $180, IV = 35%, historical earnings RV = 50%.
+      Buy 30-day ATM straddle for $8. Delta hedge at entry.
+      Rehedge every 0.10 delta drift. If AAPL moves 3% daily,
+      gamma profits offset theta. Target: capture earnings move.

@@ -123,6 +123,55 @@ statistics:
   risk_reward: "2:1 to 3:1"
   best_market: "Bearish or choppy market"
 
+# Judge evaluation criteria for this strategy
+judge_criteria:
+  required_fields:
+    - "prerequisites with resistance identification"
+    - "resistance_types with priority ranking"
+    - "entry_rules with confirmation signals"
+    - "exit_rules with stop above resistance"
+    - "multi_timeframe_confluence analysis"
+
+  quality_checks:
+    - check: "Resistance types defined"
+      description: "Must list resistance types (VWAP, prior support, MA, etc.)"
+      weight: 15
+
+    - check: "Multi-timeframe analysis"
+      description: "Must require confluence across multiple timeframes"
+      weight: 15
+
+    - check: "Entry confirmation"
+      description: "Must require rejection candle or failed breakout confirmation"
+      weight: 15
+
+    - check: "Stop placement"
+      description: "Must define stop above resistance with buffer"
+      weight: 15
+
+    - check: "Golden rule stated"
+      description: "Must include 'never add to losing position' rule"
+      weight: 10
+
+    - check: "Ideal conditions"
+      description: "Must list ideal conditions (divergence, volume, etc.)"
+      weight: 10
+
+    - check: "Avoid conditions"
+      description: "Must list conditions when NOT to take the trade"
+      weight: 10
+
+    - check: "Timeframe specification"
+      description: "Must define primary and secondary timeframes"
+      weight: 10
+
+  minimum_score: 75
+  critical_fields:
+    - "resistance_types"
+    - "entry_rules"
+    - "exit_rules"
+    - "multi_timeframe_confluence"
+
 examples:
   - symbol: "Example"
     description: >

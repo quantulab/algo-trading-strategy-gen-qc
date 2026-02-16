@@ -143,6 +143,55 @@ statistics:
   risk_reward: "3:1 to 5:1"
   best_market: "Bull market"
 
+# Judge evaluation criteria for this strategy
+judge_criteria:
+  required_fields:
+    - "prerequisites with consolidation_days_min"
+    - "base_patterns with pattern types and characteristics"
+    - "entry_rules with volume confirmation"
+    - "exit_rules with base low stop"
+    - "volume_analysis for accumulation signals"
+
+  quality_checks:
+    - check: "Multi-day consolidation"
+      description: "Must require minimum 3 days of consolidation"
+      weight: 15
+
+    - check: "Base pattern types"
+      description: "Must list base patterns (flat base, cup handle, ascending)"
+      weight: 15
+
+    - check: "Volume confirmation"
+      description: "Must require volume > 50% above average on breakout"
+      weight: 15
+
+    - check: "Stop below base low"
+      description: "Must define stop below consolidation low"
+      weight: 15
+
+    - check: "Measured move target"
+      description: "Must specify profit target based on base height"
+      weight: 10
+
+    - check: "OTC-specific notes"
+      description: "Should include notes for OTC trading considerations"
+      weight: 10
+
+    - check: "Position management"
+      description: "Must include scaling in/out plan for swing trades"
+      weight: 10
+
+    - check: "Volume analysis"
+      description: "Must analyze accumulation vs distribution patterns"
+      weight: 10
+
+  minimum_score: 75
+  critical_fields:
+    - "base_patterns"
+    - "entry_rules"
+    - "exit_rules"
+    - "volume_analysis"
+
 examples:
   - symbol: "Example"
     description: >

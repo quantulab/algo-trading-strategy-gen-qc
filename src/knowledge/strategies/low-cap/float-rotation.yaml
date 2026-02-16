@@ -1,0 +1,180 @@
+# Low Cap Float Rotation Strategy
+# Captures explosive moves when float rotates multiple times
+
+strategy_id: "low-cap-float-rotation"
+name: "Low Cap Float Rotation"
+source: "TT2 + ML for Algorithmic Trading"
+category: "long"
+market_cap: "low"
+description: >
+  Trade low-float stocks when volume exceeds the float, indicating
+  complete turnover of available shares. These stocks often see
+  explosive continuation as trapped shorts cover and FOMO buyers enter.
+
+references:
+  books:
+    - title: "Machine Learning for Algorithmic Trading"
+      author: "Stefan Jansen"
+      chapter: "Chapter 2: Market and Fundamental Data"
+      concept: "Volume bars and float analysis for signal generation"
+
+    - title: "Trading Tickers 2"
+      author: "Tim Grittani"
+      concept: "Float rotation creates explosive moves, especially in low-float runners"
+
+    - title: "Quantitative Trading"
+      author: "Ernest P. Chan"
+      chapter: "Chapter 3: Backtesting"
+      concept: "Volume-based signals and momentum strategies"
+
+keywords:
+  - "float rotation"
+  - "low float"
+  - "volume explosion"
+  - "momentum"
+  - "short squeeze"
+
+prerequisites:
+  - float_shares_max: 20000000
+    description: "Float under 20M shares"
+  - volume_vs_float_min: 0.5
+    description: "Traded volume > 50% of float"
+  - relative_volume_min: 5.0
+    description: "Volume at least 5x average"
+  - market_cap_max_millions: 300
+    description: "Low cap stock"
+
+setup_criteria:
+  - "Float under 20M shares (ideally under 10M)"
+  - "Daily volume approaching or exceeding float"
+  - "Catalyst driving interest (news, earnings, sector)"
+  - "Short interest > 15% adds squeeze potential"
+  - "Price making new highs on volume"
+
+float_rotation_levels:
+  description: >
+    Based on TT2 principles: Each float rotation (volume = float)
+    represents complete share turnover. Multiple rotations create
+    powerful continuation as new holders have higher cost basis.
+  rotation_1: "Initial momentum, shorts starting to feel pain"
+  rotation_2: "Shorts covering, momentum accelerating"
+  rotation_3: "Full squeeze mode, parabolic potential"
+
+entry_rules:
+  - trigger: "Volume approaching float with price at HOD"
+    confirmation: "No major resistance above, momentum intact"
+    timing: "Mid-morning after first rotation starts"
+    reference: "TT2 float rotation concept"
+
+  - trigger: "Break above consolidation on 2nd float rotation"
+    confirmation: "Higher lows during consolidation"
+    reference: "ML for Algo Trading - volume bars concept"
+
+  - trigger: "Gap up open with 50%+ of float traded pre-market"
+    confirmation: "Holds above VWAP, no early fade"
+
+exit_rules:
+  - type: "trailing_stop"
+    condition: "Trail 1.5 ATR below as long as volume stays high"
+    description: "Let it run while momentum continues"
+
+  - type: "stop_loss"
+    condition: "Break below VWAP or consolidation low"
+    max_loss_pct: 10
+
+  - type: "volume_stop"
+    condition: "Volume dies (< 50% of peak)"
+    description: "Exit when interest wanes"
+    reference: "ML for Algo Trading - volume analysis"
+
+  - type: "profit_target"
+    condition: "Scale out at 30%, 50%, 100% gains"
+
+risk_management:
+  golden_rule: "Never add to losing position"
+  position_sizing: "Small initial, add only on confirmation"
+  max_position_pct: 8.0
+  size_vs_adv: "Max 5% of daily volume"
+  reference: "Quantitative Trading - Kelly formula position sizing"
+
+ideal_conditions:
+  - "Float under 10M shares"
+  - "Short interest > 20%"
+  - "Catalyst driving attention"
+  - "Market in risk-on mode"
+  - "Sector showing strength"
+
+avoid_when:
+  - "Float > 30M shares"
+  - "Dilution risk (ATM active)"
+  - "No catalyst, just random pump"
+  - "Market in risk-off mode"
+  - "Volume declining"
+
+timeframes:
+  primary: "5m"
+  secondary: ["1m", "15m"]
+
+statistics:
+  typical_hold_time: "1-4 hours"
+  win_rate_estimate: "40-50%"
+  risk_reward: "3:1 to 10:1"
+  best_market: "Active small cap momentum"
+  reference: "Based on TT2 historical statistics"
+
+# Judge evaluation criteria for this strategy
+judge_criteria:
+  required_fields:
+    - "prerequisites with float_shares_max and volume_vs_float"
+    - "float_rotation_levels with rotation descriptions"
+    - "entry_rules with float rotation triggers"
+    - "exit_rules with trailing stop and volume stop"
+    - "risk_management with position sizing"
+
+  quality_checks:
+    - check: "Float limit specified"
+      description: "Must specify max float (under 20M shares)"
+      weight: 15
+
+    - check: "Volume vs float ratio"
+      description: "Must require volume > 50% of float"
+      weight: 15
+
+    - check: "Float rotation levels"
+      description: "Must explain rotation 1, 2, 3 dynamics"
+      weight: 15
+
+    - check: "Entry on rotation"
+      description: "Must specify entry tied to float rotation"
+      weight: 15
+
+    - check: "Volume-based exit"
+      description: "Must have exit when volume dies"
+      weight: 10
+
+    - check: "Trailing stop"
+      description: "Must include ATR-based trailing stop"
+      weight: 10
+
+    - check: "Golden rule stated"
+      description: "Must include 'never add to losing position' rule"
+      weight: 10
+
+    - check: "Short squeeze potential"
+      description: "Should mention short interest adding squeeze potential"
+      weight: 10
+
+  minimum_score: 75
+  critical_fields:
+    - "prerequisites"
+    - "float_rotation_levels"
+    - "entry_rules"
+    - "exit_rules"
+
+examples:
+  - symbol: "Example"
+    description: >
+      Stock with 8M float gaps up on news. By 10 AM, 6M shares traded.
+      Price consolidates near HOD at $5. Volume surges again, breaking
+      $5.20. Enter on break with 10M shares traded (float rotated).
+      Trail stop 1.5 ATR below. Stock runs to $8 on 3x float rotation.

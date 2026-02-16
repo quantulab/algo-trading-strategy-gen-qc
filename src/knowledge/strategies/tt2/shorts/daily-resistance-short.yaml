@@ -129,6 +129,55 @@ daily_chart_patterns:
   - "Evening star at resistance"
   - "Rising wedge into resistance"
 
+# Judge evaluation criteria for this strategy
+judge_criteria:
+  required_fields:
+    - "prerequisites with daily resistance identification"
+    - "resistance_identification with types and strength"
+    - "entry_rules with rejection confirmation"
+    - "exit_rules with daily close stop"
+    - "position_management for swing trades"
+
+  quality_checks:
+    - check: "Resistance types defined"
+      description: "Must list resistance types (horizontal, trendline, MA, fib, gap)"
+      weight: 15
+
+    - check: "Resistance strength ranking"
+      description: "Should rank resistance types by strength"
+      weight: 10
+
+    - check: "Daily chart patterns"
+      description: "Must list daily chart patterns for confirmation"
+      weight: 10
+
+    - check: "Entry confirmation"
+      description: "Must require rejection candle or failed breakout"
+      weight: 15
+
+    - check: "Stop at daily close above resistance"
+      description: "Must exit if stock closes above resistance"
+      weight: 15
+
+    - check: "Swing trade position management"
+      description: "Must include scaling out plan for multi-day holds"
+      weight: 10
+
+    - check: "Golden rule stated"
+      description: "Must include 'never add to losing position' rule"
+      weight: 10
+
+    - check: "Risk/reward ratio"
+      description: "Must include expected risk/reward (2:1 to 4:1)"
+      weight: 15
+
+  minimum_score: 75
+  critical_fields:
+    - "resistance_identification"
+    - "entry_rules"
+    - "exit_rules"
+    - "position_management"
+
 examples:
   - symbol: "Example"
     description: >

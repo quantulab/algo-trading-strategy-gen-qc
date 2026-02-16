@@ -1,0 +1,200 @@
+# Iron Condor Strategy
+# Range-bound premium collection strategy
+
+strategy_id: "options-iron-condor"
+name: "Iron Condor Premium Collection"
+source: "Option Volatility and Pricing (Natenberg) + STRATEGY_BUILDING_BLOCKS"
+category: "spreads"
+asset_class: "options"
+description: >
+  Sell out-of-the-money put spread and call spread simultaneously to
+  profit from time decay in range-bound markets. Limited risk/reward
+  with high win rate in low-volatility environments.
+
+references:
+  books:
+    - title: "Option Volatility and Pricing"
+      author: "Sheldon Natenberg"
+      chapter: "Chapter on Spreads"
+      concept: "Iron condor construction and management"
+
+    - title: "Positional Option Trading"
+      author: "Euan Sinclair"
+      concept: "Systematic iron condor implementation"
+
+    - title: "Options as a Strategic Investment"
+      author: "Lawrence McMillan"
+      concept: "Condor spread mechanics"
+
+keywords:
+  - "iron condor"
+  - "premium selling"
+  - "range-bound"
+  - "credit spread"
+  - "theta decay"
+  - "defined risk"
+
+prerequisites:
+  - iv_rank_min: 30
+    description: "IV Rank > 30 (elevated premium)"
+  - iv_rank_max: 70
+    description: "IV Rank < 70 (avoid extreme events)"
+  - no_earnings_within_days: 14
+    description: "No earnings announcement within 14 days"
+  - dte_min: 30
+    description: "At least 30 DTE"
+  - dte_max: 60
+    description: "Maximum 60 DTE"
+
+structure:
+  short_put:
+    delta: -0.16
+    description: "1 standard deviation OTM"
+  long_put:
+    delta: -0.05
+    description: "Protection leg, further OTM"
+  short_call:
+    delta: 0.16
+    description: "1 standard deviation OTM"
+  long_call:
+    delta: 0.05
+    description: "Protection leg, further OTM"
+  width: "Equal width on both sides"
+  reference: "Natenberg - balanced condor construction"
+
+setup_criteria:
+  - "IV Rank between 30-70"
+  - "No earnings within 14 days"
+  - "Select 30-45 DTE options"
+  - "Sell 16-delta strangle"
+  - "Buy 5-delta wings for protection"
+  - "Credit received > 1/3 of wing width"
+
+entry_rules:
+  - trigger: "IV Rank > 30, no events"
+    action: "Sell iron condor at 16-delta"
+    credit_target: "1/3 of wing width minimum"
+    position_size: "Max 2% portfolio risk"
+
+  - trigger: "IV Rank > 50 (elevated)"
+    action: "Consider wider condor at 20-delta"
+    reference: "Higher premium compensates for risk"
+
+exit_rules:
+  - type: "profit_target"
+    condition: "50% of max profit"
+    description: "Close at half max profit"
+    days_held: "Typically 14-21 days"
+    reference: "Optimal theta harvest point"
+
+  - type: "time_exit"
+    condition: "21 DTE remaining"
+    description: "Close before gamma risk accelerates"
+
+  - type: "touch_management"
+    condition: "Price touches short strike"
+    description: "Roll untested side or close entire position"
+
+  - type: "stop_loss"
+    condition: "Loss = 2x credit received"
+    max_loss_pct: 10
+
+adjustment_rules:
+  - scenario: "Price approaches short put"
+    action: "Roll put spread down and out"
+    reference: "Rolling to collect more credit"
+
+  - scenario: "Price approaches short call"
+    action: "Roll call spread up and out"
+
+  - scenario: "Tested on both sides"
+    action: "Close position, take loss"
+
+risk_management:
+  max_position_size: "2% portfolio risk per condor"
+  max_concurrent: 5
+  sector_diversification: "Max 2 positions per sector"
+  correlation_check: "Avoid correlated underlyings"
+  reference: "Portfolio-level risk management"
+
+greek_profile:
+  delta: "Near zero (neutral)"
+  gamma: "Negative (hurts in big moves)"
+  theta: "Positive (time decay benefits)"
+  vega: "Negative (benefits from IV decrease)"
+
+profit_loss:
+  max_profit: "Credit received"
+  max_loss: "Wing width - credit"
+  breakeven_lower: "Short put - credit"
+  breakeven_upper: "Short call + credit"
+
+backtest_parameters:
+  lookback_years: 10
+  rebalance: "monthly"
+  transaction_cost_bps: 20
+  benchmark: "Short premium benchmarks"
+
+statistics:
+  expected_sharpe: "0.8-1.2"
+  win_rate: "70-80%"
+  avg_profit_per_trade: "25-40% of credit"
+  avg_loss_per_trade: "100-150% of credit"
+  profit_factor: "1.5-2.0"
+  typical_duration: "14-30 days"
+
+# Judge evaluation criteria for this strategy
+judge_criteria:
+  required_fields:
+    - "structure with specific delta targets for legs"
+    - "entry_rules with IV rank threshold"
+    - "exit_rules with profit target percentage"
+    - "adjustment_rules for managing tested sides"
+    - "risk_management with position limits"
+
+  quality_checks:
+    - check: "Strike selection methodology"
+      description: "Must specify delta targets for short strikes (e.g., 16-delta)"
+      weight: 15
+
+    - check: "IV Rank entry criteria"
+      description: "Must have numeric IV Rank threshold for entry"
+      weight: 15
+
+    - check: "Credit/width ratio"
+      description: "Must specify minimum credit as fraction of wing width"
+      weight: 10
+
+    - check: "Profit target defined"
+      description: "Must specify % of max profit for exit (e.g., 50%)"
+      weight: 15
+
+    - check: "Time-based exit"
+      description: "Must specify DTE for closing (e.g., 21 DTE)"
+      weight: 10
+
+    - check: "Adjustment rules"
+      description: "Must define actions when price approaches short strikes"
+      weight: 15
+
+    - check: "Position sizing"
+      description: "Must limit risk per trade as % of portfolio"
+      weight: 10
+
+    - check: "Event exclusion"
+      description: "Must exclude earnings within DTE"
+      weight: 10
+
+  minimum_score: 75
+  critical_fields:
+    - "structure"
+    - "entry_rules"
+    - "exit_rules"
+    - "risk_management"
+
+examples:
+  - underlying: "SPY at 450"
+    description: >
+      IV Rank = 45, 45 DTE. Sell 430/420 put spread, sell 470/480
+      call spread. Credit = $1.50, max risk = $8.50. Profit target
+      at $0.75 (50%). Close at 21 DTE or when target hit.

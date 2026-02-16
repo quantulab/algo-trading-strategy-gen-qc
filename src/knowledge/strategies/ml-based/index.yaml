@@ -1,0 +1,28 @@
+# Machine Learning Based Strategies Index
+# AI/ML driven trading strategies
+
+name: "Machine Learning Based Strategies"
+description: >
+  Trading strategies powered by machine learning including deep learning,
+  reinforcement learning, and traditional ML classifiers. Sourced from
+  ML for Algorithmic Trading (Jansen), Advances in Financial ML (de Prado),
+  and cutting-edge academic research.
+
+categories:
+  - deep_learning: "LSTM, CNN, Transformer models"
+  - traditional_ml: "Random Forest, XGBoost, SVM"
+  - reinforcement_learning: "RL-based trading agents"
+  - nlp: "NLP and sentiment analysis"
+
+risk_parameters:
+  max_position_pct: 5.0
+  model_confidence_threshold: 0.60
+  max_drawdown: 0.20
+  retrain_frequency: "monthly"
+  paper_trade_period: "2 weeks"
+
+sources:
+  - "Machine Learning for Algorithmic Trading - Stefan Jansen"
+  - "Advances in Financial Machine Learning - Marcos Lopez de Prado"
+  - "Deep Learning for Finance - Matthew Dixon"
+  - "Academic ML finance research"

@@ -4,107 +4,179 @@ tags: []
 
 ---
 
-# Implementation Plan: [FEATURE]
+# Implementation Plan: HVLF Lean Strategy with ML & News Intelligence
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit.plan` command. See `.specify/templates/commands/plan.md` for the execution workflow.
+**Branch**: `001-hvlf-lean-strategy` | **Date**: 2026-02-16 | **Spec**: [spec.md](./spec.md)
+**Input**: Feature specification from `/specs/001-hvlf-lean-strategy/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Implement a QuantConnect Lean trading strategy for High Volatility Low Float (HVLF) stocks with ML-enhanced signal generation, real-time news intelligence, leading indicator exits, and multi-variant parallel execution. The system uses vertical slice architecture to organize screening, news processing, ML prediction, signal generation, execution, and risk management into independent modules. Supports both long and short positions with 50% maximum aggregate exposure across variants.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]  
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]  
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]  
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]  
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-**Project Type**: [single/web/mobile - determines source structure]  
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]  
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]  
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: Python 3.13 (QuantConnect Lean compatible)
+**Primary Dependencies**:
+- QuantConnect Lean SDK (`AlgorithmImports`)
+- NumPy/Pandas (included in QC environment)
+- Pre-trained ML models (serialized XGBoost/LightGBM)
+**Storage**: In-memory during backtest; QC ObjectStore for model persistence
+**Testing**: QC Lean CLI backtest, pytest for unit tests
+**Target Platform**: QuantConnect Cloud / Lean CLI local execution
+**Project Type**: Single project (vertical slice architecture within `src/qc/hvlf/`)
+**Performance Goals**:
+- Screening: < 5 seconds per cycle
+- Signal generation: < 30 seconds for 20 candidates
+- ML inference: < 2 seconds per candidate
+- Multi-variant: < 10 seconds for 5 variants
+**Constraints**:
+- QC data resolution limits (1-minute minimum)
+- QC alternative data availability for news
+- Pre-trained models only (no online training)
+- 50% maximum aggregate position exposure
+**Scale/Scope**:
+- Up to 20 HVLF candidates per screening cycle
+- Up to 5 strategy variants running in parallel
+- Trading hours: 9:30 AM - 4:00 PM EST
+- Backtest period: 2020-2023
 
 ## Constitution Check
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+No constitution file exists for this project. Proceeding with standard best practices:
+
+| Gate | Status | Notes |
+|------|--------|-------|
+| Single project structure | ✅ Pass | Vertical slice within `src/qc/hvlf/` |
+| No unnecessary abstractions | ✅ Pass | Direct QC SDK usage, minimal layers |
+| Existing patterns followed | ✅ Pass | Follows existing `src/qc/` strategy patterns |
+| Dependencies justified | ✅ Pass | QC SDK required, ML models pre-trained offline |
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit.plan command output)
-├── research.md          # Phase 0 output (/speckit.plan command)
-├── data-model.md        # Phase 1 output (/speckit.plan command)
-├── quickstart.md        # Phase 1 output (/speckit.plan command)
-├── contracts/           # Phase 1 output (/speckit.plan command)
-└── tasks.md             # Phase 2 output (/speckit.tasks command - NOT created by /speckit.plan)
+specs/001-hvlf-lean-strategy/
+├── spec.md              # Feature specification
+├── plan.md              # This file
+├── research.md          # Phase 0 output
+├── data-model.md        # Phase 1 output
+├── quickstart.md        # Phase 1 output
+├── contracts/           # Phase 1 output (internal interfaces)
+└── tasks.md             # Phase 2 output (/speckit.tasks)
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+src/qc/hvlf/
+├── __init__.py
+├── main.py                      # Main QCAlgorithm entry point
+├── config.py                    # FeatureFlags and configuration
+│
+├── screening/                   # Vertical Slice: HVLF Candidate Screening
+│   ├── __init__.py
+│   ├── screener.py              # HVLFScreener class
+│   ├── scanner_manager.py       # ScannerManager for multi-scanner orchestration
+│   ├── criteria.py              # Screening criteria constants
+│   └── scanners/                # Individual scanner implementations
+│       ├── __init__.py
+│       ├── gainers.py           # TopGainers scanner
+│       ├── losers.py            # TopLosers scanner
+│       ├── active.py            # MostActive scanner
+│       ├── hot_volume.py        # HotByVolume scanner
+│       ├── hot_price.py         # HotByPrice scanner
+│       ├── price_range.py       # HotByPriceRange scanner
+│       ├── volume_rate.py       # TopVolumeRate scanner
+│       ├── open_gain.py         # GainSinceOpen scanner
+│       ├── open_loss.py         # LossSinceOpen scanner
+│       ├── gap_up.py            # HighOpenGap scanner
+│       └── gap_down.py          # LowOpenGap scanner
+│
+├── news/                        # Vertical Slice: News Intelligence
+│   ├── __init__.py
+│   ├── aggregator.py            # NewsAggregator class
+│   ├── sentiment.py             # SentimentAnalyzer class
+│   └── catalyst.py              # CatalystClassifier class
+│
+├── ml/                          # Vertical Slice: ML Prediction
+│   ├── __init__.py
+│   ├── predictor.py             # MLPredictor class
+│   └── features.py              # FeatureEngineering class
+│
+├── signals/                     # Vertical Slice: Signal Generation
+│   ├── __init__.py
+│   ├── generator.py             # SignalGenerator class
+│   └── confluence.py            # ConfluenceScorer class
+│
+├── indicators/                  # Vertical Slice: Technical Indicators
+│   ├── __init__.py
+│   ├── technical.py             # TechnicalIndicators class
+│   └── leading.py               # LeadingIndicators class
+│
+├── execution/                   # Vertical Slice: Order Execution
+│   ├── __init__.py
+│   ├── executor.py              # OrderExecutor class
+│   └── sizing.py                # PositionSizer class
+│
+├── risk/                        # Vertical Slice: Risk Management
+│   ├── __init__.py
+│   ├── manager.py               # RiskManager class
+│   ├── stops.py                 # StopManager class
+│   └── regime.py                # RegimeDetector class
+│
+├── variants/                    # Vertical Slice: Multi-Variant Execution
+│   ├── __init__.py
+│   ├── manager.py               # VariantManager class
+│   ├── ensemble.py              # EnsembleAggregator class
+│   └── comparator.py            # VariantComparator class
+│
+├── config/                      # Configuration files
+│   └── variants.yaml            # Variant configurations
+│
+└── models/                      # Data Models (dataclasses)
+    ├── __init__.py
+    ├── scanner.py               # ScannerCategory, ScannerType, ScannerDefinition, ScannerResult
+    ├── candidate.py             # Candidate dataclass
+    ├── signal.py                # Signal dataclass, SignalDirection enum
+    ├── position.py              # Position dataclass, PositionStatus enum
+    ├── order.py                 # Order dataclass and enums
+    ├── indicator.py             # Indicator, LeadingIndicator dataclasses
+    ├── news.py                  # NewsItem, NewsSummary, CatalystType
+    ├── prediction.py            # MLPrediction dataclass
+    ├── metrics.py               # PerformanceMetrics dataclass
+    └── variant.py               # StrategyVariant, VariantState, EnsembleConfig
 
 tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+├── qc/
+│   └── hvlf/
+│       ├── test_screener.py
+│       ├── test_signals.py
+│       ├── test_ml_predictor.py
+│       ├── test_risk_manager.py
+│       └── test_variants.py
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: Vertical slice architecture organizes code by feature domain (screening, news, ml, signals, execution, risk, variants) rather than technical layer. Each slice is independently testable and can be enabled/disabled via feature flags. Scanner implementations are further organized into a scanners/ subdirectory for the 11 scanner types.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
+No violations to justify - design follows existing patterns with minimal new abstractions.
 
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+## Research Questions (Phase 0)
+
+The following require investigation before detailed design:
+
+1. **QC News Data Availability**: What alternative data sources does QuantConnect provide for real-time news sentiment? Options: Tiingo News, Benzinga, custom data.
+
+2. **ML Model Deployment in QC**: How to load pre-trained scikit-learn/XGBoost models in QuantConnect? ObjectStore vs bundled files.
+
+3. **Float Data Source**: How to access float/shares outstanding data in QC? Fundamental data vs alternative data.
+
+4. **Leading Indicator Implementation**: Best approach for volume divergence and RSI divergence detection in QC's indicator framework.
+
+5. **News Sentiment Fallback**: What happens when news API is unavailable? Design graceful degradation path.
+
+6. **Short Selling Implementation**: How to verify short availability and handle borrow constraints in QC?

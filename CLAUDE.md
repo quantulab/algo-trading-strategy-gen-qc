@@ -239,3 +239,10 @@ output/strategy_YYYYMMDD_HHMMSS/
     ├── backtest.py          # Backtest harness
     └── README.md            # Usage documentation
 ```
+
+## Active Technologies
+- Python 3.13 (QuantConnect Lean compatible) (001-hvlf-lean-strategy)
+- In-memory during backtest; QC ObjectStore for model persistence (001-hvlf-lean-strategy)
+
+## Recent Changes
+- 001-hvlf-lean-strategy: Added Python 3.13 (QuantConnect Lean compatible)

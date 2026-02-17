@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(uv run python:*)",
+      "Bash(ln:*)",
+      "Bash(lean:*)",
+      "Bash(pip show:*)",
+      "Bash(pip3 show:*)",
+      "Bash(pip3 install:*)",
+      "Bash(uv pip install:*)",
+      "Bash(source:*)",
+      "Bash(ls:*)",
+      "Bash(python3 -m py_compile:*)",
+      "Bash(for f in src/qc/**/*.py)",
+      "Bash(do)",
+      "Bash(if [[ ! \"$f\" == *\"__init__\"* ]])",
+      "Bash(then)",
+      "Bash(echo:*)",
+      "Bash(fi)",
+      "Bash(done)",
+      "Bash(python3:*)",
+      "Bash(pip install:*)",
+      "Bash(.venv/bin/python3:*)",
+      "Bash(.venv/bin/lean backtest:*)"
+    ]
+  }
+}

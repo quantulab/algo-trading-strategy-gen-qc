@@ -1,0 +1,4 @@
+Launching analysis for 1512637151 with LEAN Engine v2.5.0.0
+2017-03-03 00:00:00 Algorithm starting warm up...
+2018-01-02 10:00:00 Algorithm finished warming up.
+Algorithm Id:(1512637151) completed in 1.28 seconds at 10k data points per second. Processing total of 12,842 data points.

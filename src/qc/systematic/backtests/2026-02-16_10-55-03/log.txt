@@ -1,0 +1,125 @@
+2026-02-16T15:55:05.6177710Z TRACE:: Engine.Main(): LEAN ALGORITHMIC TRADING ENGINE v2.5.0.0 Mode: DEBUG (64bit) Host: NELSONsacStudio
+2026-02-16T15:55:05.6230395Z TRACE:: Engine.Main(): Started 3:55 PM
+2026-02-16T15:55:05.6365348Z TRACE:: JobQueue.NextJob(): Selected /LeanCLI/trend_following_ma.py
+2026-02-16T15:55:05.6798761Z TRACE:: AlgorithmManager.CreateTokenBucket(): Initializing LeakyBucket: Capacity: 120 RefillAmount: 18 TimeInterval: 1440
+2026-02-16T15:55:05.6847399Z TRACE:: Engine.Run(): Resource limits '0' CPUs. 2147483647 MB RAM.
+2026-02-16T15:55:05.6857126Z TRACE:: TextSubscriptionDataSourceReader.SetCacheSize(): Setting cache size to 71582788 items
+2026-02-16T15:55:06.6206719Z TRACE:: PythonInitializer.Initialize(): start...
+2026-02-16T15:55:06.7841009Z TRACE:: PythonInitializer.Initialize(): ended
+2026-02-16T15:55:06.7854497Z TRACE:: AlgorithmPythonWrapper(): Python version 3.11.9 | packaged by conda-forge | (main, Apr 19 2024, 18:26:34) [GCC 12.3.0]: Importing python module trend_following_ma
+2026-02-16T15:55:09.5497954Z TRACE:: AlgorithmPythonWrapper(): trend_following_ma successfully imported.
+2026-02-16T15:55:09.5636971Z TRACE:: AlgorithmPythonWrapper(): Creating IAlgorithm instance.
+2026-02-16T15:55:09.6903588Z TRACE:: LocalObjectStore.Initialize(): Storage Root: /Storage. StorageFileCount 9999999. StorageLimit 10240MB. StoragePermissions Read=True Write=True Delete=True
+2026-02-16T15:55:09.6962869Z TRACE:: HistoryProviderManager.Initialize(): history providers [SubscriptionDataReaderHistoryProvider]
+2026-02-16T15:55:09.6982233Z TRACE:: BaseSetupHandler.Setup(LocalPlatform): UID: 88461, PID: -358568553, Version: 2.5.0.0, Source: WebIDE
+2026-02-16T15:55:09.7795788Z TRACE:: Event Name "EveryDay: SPY: 30 min after MarketOpen", scheduled to run.
+2026-02-16T15:55:09.7995084Z TRACE:: WeightedWorkScheduler(): will use 20 workers and MaxWorkWeight is 400
+2026-02-16T15:55:09.8080258Z TRACE:: BaseSetupHandler.SetupCurrencyConversions():
+Account Type: Margin
+
+Symbol      Quantity    Conversion = Value in USD
+USD: $      100000.00 @       1.00 = $100000
+-------------------------------------------------
+CashBook Total Value:                $100000
+
+2026-02-16T15:55:09.8092103Z TRACE:: Total margin information: TotalMarginUsed: 0.00, MarginRemaining: 100000.00
+2026-02-16T15:55:09.8098883Z TRACE:: SetUp Backtesting: User: 88461 ProjectId: -358568553 AlgoId: 1512637151
+2026-02-16T15:55:09.8104328Z TRACE:: Dates: Start: 01/01/2018 End: 12/31/2023 Cash: ¤100,000.00 MaximumRuntime: 100.00:00:00 MaxOrders: 2147483647
+2026-02-16T15:55:09.8139639Z TRACE:: BacktestingResultHandler(): Sample Period Set: 788.76
+2026-02-16T15:55:09.8147152Z TRACE:: JOB HANDLERS:
+         DataFeed:             QuantConnect.Lean.Engine.DataFeeds.FileSystemDataFeed
+         Setup:                QuantConnect.Lean.Engine.Setup.BacktestingSetupHandler
+         RealTime:             QuantConnect.Lean.Engine.RealTime.BacktestingRealTimeHandler
+         Results:              QuantConnect.Lean.Engine.Results.BacktestingResultHandler
+         Transactions:         QuantConnect.Lean.Engine.TransactionHandlers.BacktestingTransactionHandler
+         Object Store:         QuantConnect.Lean.Engine.Storage.LocalObjectStore
+         History Provider:     QuantConnect.Lean.Engine.HistoricalData.HistoryProviderManager
+         Brokerage:            QuantConnect.Brokerages.Backtesting.BacktestingBrokerage
+         Data Provider:        QuantConnect.Lean.Engine.DataFeeds.DefaultDataProvider
+
+2026-02-16T15:55:09.8262143Z TRACE:: Event Name "Daily Sampling", scheduled to run.
+2026-02-16T15:55:09.8267904Z TRACE:: AlgorithmManager.Run(): Begin DataStream - Start: 1/1/2018 12:00:00 AM Stop: 12/31/2023 11:59:59 PM Time: 3/3/2017 12:00:00 AM Warmup: True
+2026-02-16T15:55:09.8838075Z TRACE:: Debug: Launching analysis for 1512637151 with LEAN Engine v2.5.0.0
+2026-02-16T15:55:09.9828970Z TRACE:: UniverseSelection.AddPendingInternalDataFeeds(): Adding internal benchmark data feed SPY,#0,SPY,Hour,TradeBar,Trade,Adjusted,OpenInterest,Internal
+2026-02-16T15:55:09.9851441Z TRACE:: AlgorithmManager.Stream(): Subscriptions count before warm up: 8
+2026-02-16T15:55:10.0310688Z TRACE:: AlgorithmManager.Run(): 3/17/2017 12:00:00 AM: Skip Dividend during warmup: Dividend: QQQ: 0.27 | 132.01
+2026-02-16T15:55:10.0313681Z TRACE:: AlgorithmManager.Run(): 3/17/2017 12:00:00 AM: Skip Dividend during warmup: Dividend: SPY: 1.04 | 238.48
+2026-02-16T15:55:10.0349163Z TRACE:: AlgorithmManager.Run(): 3/24/2017 12:00:00 AM: Skip Dividend during warmup: Dividend: IWM: 0.39 | 134.78
+2026-02-16T15:55:10.0375744Z TRACE:: Debug: 2017-03-03 00:00:00 Algorithm starting warm up...
+2026-02-16T15:55:10.0523734Z TRACE:: AlgorithmManager.Run(): 6/16/2017 12:00:00 AM: Skip Dividend during warmup: Dividend: QQQ: 0.38 | 139.13
+2026-02-16T15:55:10.0526208Z TRACE:: AlgorithmManager.Run(): 6/16/2017 12:00:00 AM: Skip Dividend during warmup: Dividend: SPY: 1.18 | 243.77
+2026-02-16T15:55:10.0537093Z TRACE:: AlgorithmManager.Run(): 6/20/2017 12:00:00 AM: Skip Dividend during warmup: Dividend: EEM: 0.19 | 41.63
+2026-02-16T15:55:10.0579953Z TRACE:: AlgorithmManager.Run(): 7/6/2017 12:00:00 AM: Skip Dividend during warmup: Dividend: IWM: 0.61 | 141.59
+2026-02-16T15:55:10.0753654Z TRACE:: AlgorithmManager.Run(): 9/15/2017 12:00:00 AM: Skip Dividend during warmup: Dividend: SPY: 1.23 | 250.09
+2026-02-16T15:55:10.0769630Z TRACE:: AlgorithmManager.Run(): 9/18/2017 12:00:00 AM: Skip Dividend during warmup: Dividend: QQQ: 0.32 | 146.06
+2026-02-16T15:55:10.0791404Z TRACE:: AlgorithmManager.Run(): 9/26/2017 12:00:00 AM: Skip Dividend during warmup: Dividend: IWM: 0.35 | 144.5
+2026-02-16T15:55:10.0977585Z TRACE:: AlgorithmManager.Run(): 12/15/2017 12:00:00 AM: Skip Dividend during warmup: Dividend: SPY: 1.36 | 265.66
+2026-02-16T15:55:10.0986430Z TRACE:: AlgorithmManager.Run(): 12/18/2017 12:00:00 AM: Skip Dividend during warmup: Dividend: QQQ: 0.33 | 157.65
+2026-02-16T15:55:10.0996885Z TRACE:: AlgorithmManager.Run(): 12/19/2017 12:00:00 AM: Skip Dividend during warmup: Dividend: EEM: 0.70 | 46.69
+2026-02-16T15:55:10.1242745Z TRACE:: AlgorithmManager.Run(): 12/21/2017 12:00:00 AM: Skip Dividend during warmup: Dividend: IWM: 0.58 | 153.38
+2026-02-16T15:55:10.2393576Z TRACE:: AlgorithmManager.Stream(): Subscriptions count after warm up: 8
+2026-02-16T15:55:10.2540235Z TRACE:: Debug: 2018-01-02 10:00:00 Algorithm finished warming up.
+2026-02-16T15:55:11.0912093Z TRACE:: Synchronizer.GetEnumerator(): Exited thread.
+2026-02-16T15:55:11.0918789Z TRACE:: AlgorithmManager.Run(): Firing On End Of Algorithm...
+2026-02-16T15:55:11.0930189Z TRACE:: Engine.Run(): Exiting Algorithm Manager
+2026-02-16T15:55:11.0945966Z TRACE:: StopSafely(): Waiting for 'Isolator Thread' thread to stop...
+2026-02-16T15:55:11.0949674Z TRACE:: FileSystemDataFeed.Exit(): Start. Setting cancellation token...
+2026-02-16T15:55:11.0964736Z TRACE:: FileSystemDataFeed.Exit(): Exit Finished.
+2026-02-16T15:55:11.0967662Z TRACE:: BacktestingResultHandler.Exit(): starting...
+2026-02-16T15:55:11.0972723Z TRACE:: BacktestingResultHandler.Exit(): Saving logs...
+2026-02-16T15:55:11.0988927Z TRACE:: StopSafely(): Waiting for 'Result Thread' thread to stop...
+2026-02-16T15:55:11.0989596Z TRACE:: Debug: Algorithm Id:(1512637151) completed in 1.28 seconds at 10k data points per second. Processing total of 12,842 data points.
+2026-02-16T15:55:11.0991842Z TRACE:: Debug: Your log was successfully created and can be retrieved from: /Results/1512637151-log.txt
+2026-02-16T15:55:11.0993412Z TRACE:: BacktestingResultHandler.Run(): Ending Thread...
+2026-02-16T15:55:11.8056408Z TRACE:: 
+STATISTICS:: Total Orders 0
+STATISTICS:: Average Win 0%
+STATISTICS:: Average Loss 0%
+STATISTICS:: Compounding Annual Return 0%
+STATISTICS:: Drawdown 0%
+STATISTICS:: Expectancy 0
+STATISTICS:: Start Equity 100000
+STATISTICS:: End Equity 100000
+STATISTICS:: Net Profit 0%
+STATISTICS:: Sharpe Ratio 0
+STATISTICS:: Sortino Ratio 0
+STATISTICS:: Probabilistic Sharpe Ratio 0%
+STATISTICS:: Loss Rate 0%
+STATISTICS:: Win Rate 0%
+STATISTICS:: Profit-Loss Ratio 0
+STATISTICS:: Alpha 0
+STATISTICS:: Beta 0
+STATISTICS:: Annual Standard Deviation 0
+STATISTICS:: Annual Variance 0
+STATISTICS:: Information Ratio -0.466
+STATISTICS:: Tracking Error 0.137
+STATISTICS:: Treynor Ratio 0
+STATISTICS:: Total Fees $0.00
+STATISTICS:: Estimated Strategy Capacity $0
+STATISTICS:: Lowest Capacity Asset 
+STATISTICS:: Portfolio Turnover 0%
+STATISTICS:: Drawdown Recovery 0
+STATISTICS:: OrderListHash d41d8cd98f00b204e9800998ecf8427e
+2026-02-16T15:55:11.8059298Z TRACE:: BacktestingResultHandler.SendAnalysisResult(): Processed final packet
+2026-02-16T15:55:11.8062848Z TRACE:: Engine.Run(): Disconnecting from brokerage...
+2026-02-16T15:55:11.8066787Z TRACE:: Engine.Run(): Disposing of setup handler...
+2026-02-16T15:55:11.8071566Z TRACE:: Engine.Main(): Analysis Completed and Results Posted.
+2026-02-16T15:55:11.8079783Z TRACE:: DataMonitor.Exit(): start...
+2026-02-16T15:55:11.8086416Z TRACE:: StopSafely(): Waiting for '' thread to stop...
+2026-02-16T15:55:11.8104782Z TRACE:: DataMonitor.GenerateReport():
+DATA USAGE:: Total data requests 12
+DATA USAGE:: Succeeded data requests 6
+DATA USAGE:: Failed data requests 6
+DATA USAGE:: Failed data requests percentage 50%
+DATA USAGE:: Total universe data requests 0
+DATA USAGE:: Succeeded universe data requests 0
+DATA USAGE:: Failed universe data requests 0
+DATA USAGE:: Failed universe data requests percentage 0%
+2026-02-16T15:55:11.8159328Z TRACE:: DataMonitor.Exit(): end
+2026-02-16T15:55:11.8186999Z TRACE:: Engine.Main(): Packet removed from queue: 1512637151
+2026-02-16T15:55:11.8189865Z TRACE:: LeanEngineSystemHandlers.Dispose(): start...
+2026-02-16T15:55:11.8198713Z TRACE:: LeanEngineSystemHandlers.Dispose(): Disposed of system handlers.
+2026-02-16T15:55:11.8202420Z TRACE:: LeanEngineAlgorithmHandlers.Dispose(): start...
+2026-02-16T15:55:11.8205758Z TRACE:: LocalObjectStore.Dispose(): start...
+2026-02-16T15:55:11.8210142Z TRACE:: LocalObjectStore.Dispose(): end
+2026-02-16T15:55:11.8213161Z TRACE:: LeanEngineAlgorithmHandlers.Dispose(): Disposed of algorithm handlers.

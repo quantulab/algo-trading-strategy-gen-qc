@@ -1,0 +1,180 @@
+2026-02-16T23:18:16.6969975Z TRACE:: Engine.Main(): LEAN ALGORITHMIC TRADING ENGINE v2.5.0.0 Mode: DEBUG (64bit) Host: NELSONsacStudio
+2026-02-16T23:18:16.7004965Z TRACE:: Engine.Main(): Started 11:18 PM
+2026-02-16T23:18:16.7135263Z TRACE:: JobQueue.NextJob(): Selected /LeanCLI/main.py
+2026-02-16T23:18:16.7468087Z TRACE:: AlgorithmManager.CreateTokenBucket(): Initializing LeakyBucket: Capacity: 120 RefillAmount: 18 TimeInterval: 1440
+2026-02-16T23:18:16.7518106Z TRACE:: Engine.Run(): Resource limits '0' CPUs. 2147483647 MB RAM.
+2026-02-16T23:18:16.7523826Z TRACE:: TextSubscriptionDataSourceReader.SetCacheSize(): Setting cache size to 71582788 items
+2026-02-16T23:18:17.3095332Z TRACE:: PythonInitializer.Initialize(): start...
+2026-02-16T23:18:17.4734385Z TRACE:: PythonInitializer.Initialize(): ended
+2026-02-16T23:18:17.4745537Z TRACE:: AlgorithmPythonWrapper(): Python version 3.11.9 | packaged by conda-forge | (main, Apr 19 2024, 18:26:34) [GCC 12.3.0]: Importing python module main
+2026-02-16T23:18:20.0265793Z TRACE:: AlgorithmPythonWrapper(): main successfully imported.
+2026-02-16T23:18:20.0310903Z TRACE:: AlgorithmPythonWrapper(): Creating IAlgorithm instance.
+2026-02-16T23:18:20.1640398Z TRACE:: LocalObjectStore.Initialize(): Storage Root: /Storage. StorageFileCount 9999999. StorageLimit 10240MB. StoragePermissions Read=True Write=True Delete=True
+2026-02-16T23:18:20.1714734Z TRACE:: HistoryProviderManager.Initialize(): history providers [SubscriptionDataReaderHistoryProvider]
+2026-02-16T23:18:20.1736296Z TRACE:: BaseSetupHandler.Setup(LocalPlatform): UID: 88461, PID: -683541979, Version: 2.5.0.0, Source: WebIDE
+2026-02-16T23:18:20.2507953Z TRACE:: Event Name "EveryDay: Every 15 min", scheduled to run.
+2026-02-16T23:18:20.2537778Z TRACE:: Event Name "EveryDay: SPY: 30 min after MarketOpen", scheduled to run.
+2026-02-16T23:18:20.2553531Z TRACE:: Event Name "EveryDay: SPY: 10 min before MarketClose", scheduled to run.
+2026-02-16T23:18:20.2899355Z TRACE:: WeightedWorkScheduler(): will use 20 workers and MaxWorkWeight is 400
+2026-02-16T23:18:20.3109073Z TRACE:: BaseSetupHandler.SetupCurrencyConversions():
+Account Type: Margin
+
+Symbol      Quantity    Conversion = Value in USD
+USD: $      100000.00 @       1.00 = $100000
+-------------------------------------------------
+CashBook Total Value:                $100000
+
+2026-02-16T23:18:20.3122741Z TRACE:: Total margin information: TotalMarginUsed: 0.00, MarginRemaining: 100000.00
+2026-02-16T23:18:20.3128858Z TRACE:: SetUp Backtesting: User: 88461 ProjectId: -683541979 AlgoId: 1605047226
+2026-02-16T23:18:20.3137692Z TRACE:: Dates: Start: 01/01/2020 End: 12/31/2023 Cash: ¤100,000.00 MaximumRuntime: 100.00:00:00 MaxOrders: 2147483647
+2026-02-16T23:18:20.3182680Z TRACE:: BacktestingResultHandler(): Sample Period Set: 525.96
+2026-02-16T23:18:20.3190317Z TRACE:: JOB HANDLERS:
+         DataFeed:             QuantConnect.Lean.Engine.DataFeeds.FileSystemDataFeed
+         Setup:                QuantConnect.Lean.Engine.Setup.BacktestingSetupHandler
+         RealTime:             QuantConnect.Lean.Engine.RealTime.BacktestingRealTimeHandler
+         Results:              QuantConnect.Lean.Engine.Results.BacktestingResultHandler
+         Transactions:         QuantConnect.Lean.Engine.TransactionHandlers.BacktestingTransactionHandler
+         Object Store:         QuantConnect.Lean.Engine.Storage.LocalObjectStore
+         History Provider:     QuantConnect.Lean.Engine.HistoricalData.HistoryProviderManager
+         Brokerage:            QuantConnect.Brokerages.Backtesting.BacktestingBrokerage
+         Data Provider:        QuantConnect.Lean.Engine.DataFeeds.DefaultDataProvider
+
+2026-02-16T23:18:20.3327818Z TRACE:: Event Name "Daily Sampling", scheduled to run.
+2026-02-16T23:18:20.3333205Z TRACE:: AlgorithmManager.Run(): Begin DataStream - Start: 1/1/2020 12:00:00 AM Stop: 12/31/2023 11:59:59 PM Time: 12/2/2019 12:00:00 AM Warmup: True
+2026-02-16T23:18:20.3548970Z TRACE:: Debug: Launching analysis for 1605047226 with LEAN Engine v2.5.0.0
+2026-02-16T23:18:20.5521667Z TRACE:: AlgorithmManager.Stream(): Subscriptions count before warm up: 5
+2026-02-16T23:18:20.6131585Z TRACE:: Debug: 2020-01-01 00:00:00 Warning: AddUniverse(coarseSelector, fineSelector) is obsolete, please use AddUniverse(Func<IEnumerable<Fundamental>, IEnumerable<Symbol>> selector) instead.
+2026-02-16T23:18:20.6134017Z TRACE:: Debug: 2020-01-01 00:00:00 ML model not found: hvlf_model_1h.pkl
+2026-02-16T23:18:20.6135573Z TRACE:: Debug: 2020-01-01 00:00:00 ML model not found: hvlf_model_4h.pkl
+2026-02-16T23:18:20.6137016Z TRACE:: Debug: 2020-01-01 00:00:00 HVLF Strategy initialized: news=True, ml=True, shorts=True
+2026-02-16T23:18:20.6138639Z TRACE:: Debug: 2019-12-02 00:00:00 Algorithm starting warm up...
+2026-02-16T23:18:20.6140110Z TRACE:: Debug: 2019-12-02 10:00:00 Market open: 2019-12-02 10:00:00
+2026-02-16T23:18:20.6141272Z TRACE:: Debug: 2019-12-02 15:50:00 Market close: 2019-12-02 15:50:00
+2026-02-16T23:18:20.6143033Z TRACE:: Debug: 2019-12-02 15:50:00 End of day: 0 open positions
+2026-02-16T23:18:20.6145245Z TRACE:: Debug: 2019-12-03 10:00:00 Market open: 2019-12-03 10:00:00
+2026-02-16T23:18:20.6148617Z TRACE:: Debug: 2019-12-03 15:50:00 Market close: 2019-12-03 15:50:00
+2026-02-16T23:18:20.6150231Z TRACE:: Debug: 2019-12-03 15:50:00 End of day: 0 open positions
+2026-02-16T23:18:20.6678360Z TRACE:: Debug: 2019-12-04 10:00:00 Market open: 2019-12-04 10:00:00
+2026-02-16T23:18:20.6679987Z TRACE:: Debug: 2019-12-04 15:50:00 Market close: 2019-12-04 15:50:00
+2026-02-16T23:18:20.6681620Z TRACE:: Debug: 2019-12-04 15:50:00 End of day: 0 open positions
+2026-02-16T23:18:20.6682683Z TRACE:: Debug: 2019-12-05 10:00:00 Market open: 2019-12-05 10:00:00
+2026-02-16T23:18:20.6684212Z TRACE:: Debug: 2019-12-05 15:50:00 Market close: 2019-12-05 15:50:00
+2026-02-16T23:18:20.6686225Z TRACE:: Debug: 2019-12-05 15:50:00 End of day: 0 open positions
+2026-02-16T23:18:20.6687764Z TRACE:: Debug: 2019-12-06 10:00:00 Market open: 2019-12-06 10:00:00
+2026-02-16T23:18:20.6690147Z TRACE:: Debug: 2019-12-06 15:50:00 Market close: 2019-12-06 15:50:00
+2026-02-16T23:18:20.6691743Z TRACE:: Debug: 2019-12-06 15:50:00 End of day: 0 open positions
+2026-02-16T23:18:20.6693148Z TRACE:: Debug: 2019-12-09 10:00:00 Market open: 2019-12-09 10:00:00
+2026-02-16T23:18:20.6695062Z TRACE:: Debug: 2019-12-09 15:50:00 Market close: 2019-12-09 15:50:00
+2026-02-16T23:18:20.6696586Z TRACE:: Debug: 2019-12-09 15:50:00 End of day: 0 open positions
+2026-02-16T23:18:20.7245853Z TRACE:: Debug: 2019-12-10 10:00:00 Market open: 2019-12-10 10:00:00
+2026-02-16T23:18:20.7263724Z TRACE:: Debug: 2019-12-10 15:50:00 Market close: 2019-12-10 15:50:00
+2026-02-16T23:18:20.7265293Z TRACE:: Debug: 2019-12-10 15:50:00 End of day: 0 open positions
+2026-02-16T23:18:20.7266232Z TRACE:: Debug: 2019-12-11 10:00:00 Market open: 2019-12-11 10:00:00
+2026-02-16T23:18:20.7267743Z TRACE:: Debug: 2019-12-11 15:50:00 Market close: 2019-12-11 15:50:00
+2026-02-16T23:18:20.7268767Z TRACE:: Debug: 2019-12-11 15:50:00 End of day: 0 open positions
+2026-02-16T23:18:20.7270413Z TRACE:: Debug: 2019-12-12 10:00:00 Market open: 2019-12-12 10:00:00
+2026-02-16T23:18:20.7272395Z TRACE:: Debug: 2019-12-12 15:50:00 Market close: 2019-12-12 15:50:00
+2026-02-16T23:18:20.7273937Z TRACE:: Debug: 2019-12-12 15:50:00 End of day: 0 open positions
+2026-02-16T23:18:20.7819915Z TRACE:: Debug: 2019-12-13 10:00:00 Market open: 2019-12-13 10:00:00
+2026-02-16T23:18:20.7822650Z TRACE:: Debug: 2019-12-13 15:50:00 Market close: 2019-12-13 15:50:00
+2026-02-16T23:18:20.7824850Z TRACE:: Debug: 2019-12-13 15:50:00 End of day: 0 open positions
+2026-02-16T23:18:20.7826768Z TRACE:: Debug: 2019-12-16 10:00:00 Market open: 2019-12-16 10:00:00
+2026-02-16T23:18:20.7828423Z TRACE:: Debug: 2019-12-16 15:50:00 Market close: 2019-12-16 15:50:00
+2026-02-16T23:18:20.7830416Z TRACE:: Debug: 2019-12-16 15:50:00 End of day: 0 open positions
+2026-02-16T23:18:20.7832259Z TRACE:: Debug: 2019-12-17 10:00:00 Market open: 2019-12-17 10:00:00
+2026-02-16T23:18:20.7834302Z TRACE:: Debug: 2019-12-17 15:50:00 Market close: 2019-12-17 15:50:00
+2026-02-16T23:18:20.7835823Z TRACE:: Debug: 2019-12-17 15:50:00 End of day: 0 open positions
+2026-02-16T23:18:20.8087554Z TRACE:: AlgorithmManager.Run(): 12/20/2019 12:00:00 AM: Skip Dividend during warmup: Dividend: SPY: 1.57 | 320.9
+2026-02-16T23:18:20.8393311Z TRACE:: Debug: 2019-12-18 10:00:00 Market open: 2019-12-18 10:00:00
+2026-02-16T23:18:20.8395942Z TRACE:: Debug: 2019-12-18 15:50:00 Market close: 2019-12-18 15:50:00
+2026-02-16T23:18:20.8398051Z TRACE:: Debug: 2019-12-18 15:50:00 End of day: 0 open positions
+2026-02-16T23:18:20.8401272Z TRACE:: Debug: 2019-12-19 10:00:00 Market open: 2019-12-19 10:00:00
+2026-02-16T23:18:20.8403305Z TRACE:: Debug: 2019-12-19 15:50:00 Market close: 2019-12-19 15:50:00
+2026-02-16T23:18:20.8405291Z TRACE:: Debug: 2019-12-19 15:50:00 End of day: 0 open positions
+2026-02-16T23:18:20.8407145Z TRACE:: Debug: 2019-12-20 10:00:00 Market open: 2019-12-20 10:00:00
+2026-02-16T23:18:20.8408417Z TRACE:: Debug: 2019-12-20 15:50:00 Market close: 2019-12-20 15:50:00
+2026-02-16T23:18:20.8409578Z TRACE:: Debug: 2019-12-20 15:50:00 End of day: 0 open positions
+2026-02-16T23:18:20.8411196Z TRACE:: Debug: 2019-12-23 10:00:00 Market open: 2019-12-23 10:00:00
+2026-02-16T23:18:20.8413351Z TRACE:: Debug: 2019-12-23 15:50:00 Market close: 2019-12-23 15:50:00
+2026-02-16T23:18:20.8415073Z TRACE:: Debug: 2019-12-23 15:50:00 End of day: 0 open positions
+2026-02-16T23:18:20.8969619Z TRACE:: Debug: 2019-12-24 10:00:00 Market open: 2019-12-24 10:00:00
+2026-02-16T23:18:20.8972365Z TRACE:: Debug: 2019-12-24 12:50:00 Market close: 2019-12-24 12:50:00
+2026-02-16T23:18:20.8974649Z TRACE:: Debug: 2019-12-24 12:50:00 End of day: 0 open positions
+2026-02-16T23:18:20.8976554Z TRACE:: Debug: 2019-12-26 10:00:00 Market open: 2019-12-26 10:00:00
+2026-02-16T23:18:20.8977966Z TRACE:: Debug: 2019-12-26 15:50:00 Market close: 2019-12-26 15:50:00
+2026-02-16T23:18:20.8979375Z TRACE:: Debug: 2019-12-26 15:50:00 End of day: 0 open positions
+2026-02-16T23:18:20.8981452Z TRACE:: Debug: 2019-12-27 10:00:00 Market open: 2019-12-27 10:00:00
+2026-02-16T23:18:20.8983525Z TRACE:: Debug: 2019-12-27 15:50:00 Market close: 2019-12-27 15:50:00
+2026-02-16T23:18:20.8986334Z TRACE:: Debug: 2019-12-27 15:50:00 End of day: 0 open positions
+2026-02-16T23:18:20.8989134Z TRACE:: Debug: 2019-12-30 10:00:00 Market open: 2019-12-30 10:00:00
+2026-02-16T23:18:20.8993708Z TRACE:: Debug: 2019-12-30 15:50:00 Market close: 2019-12-30 15:50:00
+2026-02-16T23:18:20.8996044Z TRACE:: Debug: 2019-12-30 15:50:00 End of day: 0 open positions
+2026-02-16T23:18:20.9195538Z TRACE:: AlgorithmManager.Stream(): Subscriptions count after warm up: 5
+2026-02-16T23:18:20.9305280Z ERROR:: Extensions.SetRuntimeError(): Extensions.SetRuntimeError(): RuntimeError at 01/01/2020 05:00:00 UTC. Context: Scheduled event: 'EveryDay: Every 15 min' at 1/1/2020 5:00:00 AM Python.Runtime.PythonException: HVLFScreener.screen() missing 1 required positional argument: 'universe'
+  File "/LeanCLI/main.py", line 396, in OnScreeningInterval
+    self._long_candidates, self._short_candidates = self._screener.screen()
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^
+   at Python.Runtime.PythonException.ThrowLastAsClrException()
+   at Python.Runtime.PyObject.Invoke(PyObject[] args)
+   at QuantConnect.Scheduling.ScheduleManager.<>c__DisplayClass15_0.<On>b__0(String name, DateTime time) in Common/Scheduling/ScheduleManager.cs:line 145
+   at QuantConnect.Scheduling.ScheduledEvent.OnEventFired(DateTime triggerTime) in Common/Scheduling/ScheduledEvent.cs:line 259
+   at QuantConnect.Scheduling.ScheduledEvent.Scan(DateTime utcTime) in Common/Scheduling/ScheduledEvent.cs:line 189
+   at QuantConnect.IsolatorLimitResultProvider.<>c__DisplayClass1_0.<Consume>b__0() in Common/IsolatorLimitResultProvider.cs:line 48
+   at QuantConnect.IsolatorLimitResultProvider.Consume(IIsolatorLimitResultProvider isolatorLimitProvider, ITimeProvider timeProvider, Action code, TimeMonitor timeMonitor) in Common/IsolatorLimitResultProvider.cs:line 75
+   at QuantConnect.IsolatorLimitResultProvider.Consume(IIsolatorLimitResultProvider isolatorLimitProvider, ScheduledEvent scheduledEvent, DateTime scanTimeUtc, TimeMonitor timeMonitor) in Common/IsolatorLimitResultProvider.cs:line 48
+   at QuantConnect.Lean.Engine.RealTime.BacktestingRealTimeHandler.SetTime(DateTime time) in Engine/RealTime/BacktestingRealTimeHandler.cs:line 109
+2026-02-16T23:18:20.9463835Z ERROR:: AlgorithmManager.Run(): Stopping, encountered a runtime error at 1/1/2020 5:00:00 AM UTC.
+2026-02-16T23:18:20.9468618Z TRACE:: Engine.Run(): Exiting Algorithm Manager
+2026-02-16T23:18:20.9475276Z TRACE:: FileSystemDataFeed.Exit(): Start. Setting cancellation token...
+2026-02-16T23:18:20.9489768Z TRACE:: FileSystemDataFeed.Exit(): Exit Finished.
+2026-02-16T23:18:20.9490646Z TRACE:: Engine.Run(): Sending runtime error to user...
+2026-02-16T23:18:20.9506490Z TRACE:: StopSafely(): Waiting for 'Isolator Thread' thread to stop...
+2026-02-16T23:18:20.9515010Z ERROR:: Runtime Error: HVLFScreener.screen() missing 1 required positional argument: 'universe'
+  at OnScreeningInterval
+    self._long_candidates, self._short_candidates = self._screener.screen()
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^
+ in main.py: line 396
+
+ HVLFScreener.screen() missing 1 required positional argument: 'universe'
+  at OnScreeningInterval
+    self._long_candidates, self._short_candidates = self._screener.screen()
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^
+ in main.py: line 396
+
+2026-02-16T23:18:20.9515206Z TRACE:: BacktestingResultHandler.Exit(): starting...
+2026-02-16T23:18:20.9521160Z TRACE:: BacktestingResultHandler.Exit(): Saving logs...
+2026-02-16T23:18:20.9516547Z TRACE:: Debug: Algorithm Id:(1605047226) completed in 0.63 seconds at 12k data points per second. Processing total of 7,625 data points.
+2026-02-16T23:18:20.9525982Z TRACE:: Debug: 2019-12-31 10:00:00 Market open: 2019-12-31 10:00:00
+2026-02-16T23:18:20.9528914Z TRACE:: Debug: 2019-12-31 15:50:00 Market close: 2019-12-31 15:50:00
+2026-02-16T23:18:20.9530952Z TRACE:: Debug: 2019-12-31 15:50:00 End of day: 0 open positions
+2026-02-16T23:18:20.9533818Z TRACE:: Debug: 2020-01-01 00:00:00 Algorithm finished warming up.
+2026-02-16T23:18:20.9535448Z TRACE:: Debug: 2020-01-01 00:00:00 Screening cycle: 2020-01-01 00:00:00
+2026-02-16T23:18:20.9536513Z TRACE:: Debug: 2020-01-01 00:00:00 Market regime: unknown (VIX: 20.0, ADX: 0.0)
+2026-02-16T23:18:20.9542543Z TRACE:: Debug: Your log was successfully created and can be retrieved from: /Results/1605047226-log.txt
+2026-02-16T23:18:20.9544506Z TRACE:: BacktestingResultHandler.Run(): Ending Thread...
+2026-02-16T23:18:20.9542163Z TRACE:: StopSafely(): Waiting for 'Result Thread' thread to stop...
+2026-02-16T23:18:21.0056513Z TRACE:: 
+STATISTICS:: OrderListHash d41d8cd98f00b204e9800998ecf8427e
+2026-02-16T23:18:21.0058123Z TRACE:: BacktestingResultHandler.SendAnalysisResult(): Processed final packet
+2026-02-16T23:18:21.0061250Z TRACE:: Engine.Run(): Disconnecting from brokerage...
+2026-02-16T23:18:21.0063499Z TRACE:: Engine.Run(): Disposing of setup handler...
+2026-02-16T23:18:21.0065316Z TRACE:: Engine.Main(): Analysis Completed and Results Posted.
+2026-02-16T23:18:21.0069957Z TRACE:: DataMonitor.Exit(): start...
+2026-02-16T23:18:21.0070697Z TRACE:: StopSafely(): Waiting for '' thread to stop...
+2026-02-16T23:18:21.0091078Z TRACE:: DataMonitor.GenerateReport():
+DATA USAGE:: Total data requests 2928
+DATA USAGE:: Succeeded data requests 3
+DATA USAGE:: Failed data requests 2925
+DATA USAGE:: Failed data requests percentage 100%
+DATA USAGE:: Total universe data requests 869
+DATA USAGE:: Succeeded universe data requests 0
+DATA USAGE:: Failed universe data requests 869
+DATA USAGE:: Failed universe data requests percentage 100%
+2026-02-16T23:18:21.0134503Z TRACE:: DataMonitor.Exit(): end
+2026-02-16T23:18:21.0155843Z TRACE:: Engine.Main(): Packet removed from queue: 1605047226
+2026-02-16T23:18:21.0157375Z TRACE:: LeanEngineSystemHandlers.Dispose(): start...
+2026-02-16T23:18:21.0162811Z TRACE:: LeanEngineSystemHandlers.Dispose(): Disposed of system handlers.
+2026-02-16T23:18:21.0167197Z TRACE:: LeanEngineAlgorithmHandlers.Dispose(): start...
+2026-02-16T23:18:21.0170832Z TRACE:: LocalObjectStore.Dispose(): start...
+2026-02-16T23:18:21.0175084Z TRACE:: LocalObjectStore.Dispose(): end
+2026-02-16T23:18:21.0178202Z TRACE:: LeanEngineAlgorithmHandlers.Dispose(): Disposed of algorithm handlers.

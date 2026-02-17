@@ -1,0 +1,89 @@
+2026-02-16T23:17:20.7585030Z TRACE:: Engine.Main(): LEAN ALGORITHMIC TRADING ENGINE v2.5.0.0 Mode: DEBUG (64bit) Host: NELSONsacStudio
+2026-02-16T23:17:20.7627101Z TRACE:: Engine.Main(): Started 11:17 PM
+2026-02-16T23:17:20.7753222Z TRACE:: JobQueue.NextJob(): Selected /LeanCLI/main.py
+2026-02-16T23:17:20.8098994Z TRACE:: AlgorithmManager.CreateTokenBucket(): Initializing LeakyBucket: Capacity: 120 RefillAmount: 18 TimeInterval: 1440
+2026-02-16T23:17:20.8151169Z TRACE:: Engine.Run(): Resource limits '0' CPUs. 2147483647 MB RAM.
+2026-02-16T23:17:20.8162215Z TRACE:: TextSubscriptionDataSourceReader.SetCacheSize(): Setting cache size to 71582788 items
+2026-02-16T23:17:21.3940085Z TRACE:: PythonInitializer.Initialize(): start...
+2026-02-16T23:17:21.5492657Z TRACE:: PythonInitializer.Initialize(): ended
+2026-02-16T23:17:21.5506063Z TRACE:: AlgorithmPythonWrapper(): Python version 3.11.9 | packaged by conda-forge | (main, Apr 19 2024, 18:26:34) [GCC 12.3.0]: Importing python module main
+2026-02-16T23:17:24.0618828Z TRACE:: AlgorithmPythonWrapper(): main successfully imported.
+2026-02-16T23:17:24.0661128Z TRACE:: AlgorithmPythonWrapper(): Creating IAlgorithm instance.
+2026-02-16T23:17:24.1977592Z TRACE:: LocalObjectStore.Initialize(): Storage Root: /Storage. StorageFileCount 9999999. StorageLimit 10240MB. StoragePermissions Read=True Write=True Delete=True
+2026-02-16T23:17:24.2038508Z TRACE:: HistoryProviderManager.Initialize(): history providers [SubscriptionDataReaderHistoryProvider]
+2026-02-16T23:17:24.2068926Z TRACE:: BaseSetupHandler.Setup(LocalPlatform): UID: 88461, PID: -683541979, Version: 2.5.0.0, Source: WebIDE
+2026-02-16T23:17:24.2807814Z TRACE:: Event Name "EveryDay: Every 15 min", scheduled to run.
+2026-02-16T23:17:24.2842628Z TRACE:: Event Name "EveryDay: SPY: 30 min after MarketOpen", scheduled to run.
+2026-02-16T23:17:24.2857849Z TRACE:: Event Name "EveryDay: SPY: 10 min before MarketClose", scheduled to run.
+2026-02-16T23:17:24.2889717Z TRACE:: BacktestingResultHandler(): Sample Period Set: 525.96
+2026-02-16T23:17:24.3127849Z ERROR:: Engine.Run(): During the algorithm initialization, the following exception has occurred: HVLFScreener.__init__() takes from 2 to 3 positional arguments but 4 were given
+  at _init_components
+    self._screener = HVLFScreener(self, self.flags, self._technical)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ in main.py: line 118
+  at Initialize
+    self._init_components()
+ in main.py: line 89
+ HVLFScreener.__init__() takes from 2 to 3 positional arguments but 4 were given
+2026-02-16T23:17:24.3132310Z TRACE:: JOB HANDLERS:
+         DataFeed:             QuantConnect.Lean.Engine.DataFeeds.FileSystemDataFeed
+         Setup:                QuantConnect.Lean.Engine.Setup.BacktestingSetupHandler
+         RealTime:             QuantConnect.Lean.Engine.RealTime.BacktestingRealTimeHandler
+         Results:              QuantConnect.Lean.Engine.Results.BacktestingResultHandler
+         Transactions:         QuantConnect.Lean.Engine.TransactionHandlers.BacktestingTransactionHandler
+         Object Store:         QuantConnect.Lean.Engine.Storage.LocalObjectStore
+         History Provider:     QuantConnect.Lean.Engine.HistoricalData.HistoryProviderManager
+         Brokerage:            QuantConnect.Brokerages.Backtesting.BacktestingBrokerage
+         Data Provider:        QuantConnect.Lean.Engine.DataFeeds.DefaultDataProvider
+
+2026-02-16T23:17:24.3137287Z TRACE:: FileSystemDataFeed.Exit(): Start. Setting cancellation token...
+2026-02-16T23:17:24.3145642Z TRACE:: FileSystemDataFeed.Exit(): Exit Finished.
+2026-02-16T23:17:24.3148131Z TRACE:: BacktestingResultHandler.Exit(): starting...
+2026-02-16T23:17:24.3201113Z TRACE:: BacktestingResultHandler.Exit(): Saving logs...
+2026-02-16T23:17:24.3216158Z TRACE:: StopSafely(): Waiting for 'Result Thread' thread to stop...
+2026-02-16T23:17:24.3217450Z ERROR:: During the algorithm initialization, the following exception has occurred: HVLFScreener.__init__() takes from 2 to 3 positional arguments but 4 were given
+  at _init_components
+    self._screener = HVLFScreener(self, self.flags, self._technical)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ in main.py: line 118
+  at Initialize
+    self._init_components()
+ in main.py: line 89
+ HVLFScreener.__init__() takes from 2 to 3 positional arguments but 4 were given
+ HVLFScreener.__init__() takes from 2 to 3 positional arguments but 4 were given
+  at _init_components
+    self._screener = HVLFScreener(self, self.flags, self._technical)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ in main.py: line 118
+  at Initialize
+    self._init_components()
+ in main.py: line 89
+ HVLFScreener.__init__() takes from 2 to 3 positional arguments but 4 were given
+2026-02-16T23:17:24.3219945Z TRACE:: Debug: 2020-01-01 00:00:00 Warning: AddUniverse(coarseSelector, fineSelector) is obsolete, please use AddUniverse(Func<IEnumerable<Fundamental>, IEnumerable<Symbol>> selector) instead.
+2026-02-16T23:17:24.3221151Z TRACE:: Debug: Your log was successfully created and can be retrieved from: /Results/1838686106-log.txt
+2026-02-16T23:17:24.3223125Z TRACE:: BacktestingResultHandler.Run(): Ending Thread...
+2026-02-16T23:17:24.3795198Z TRACE:: 
+STATISTICS:: OrderListHash d41d8cd98f00b204e9800998ecf8427e
+2026-02-16T23:17:24.3796952Z TRACE:: BacktestingResultHandler.SendAnalysisResult(): Processed final packet
+2026-02-16T23:17:24.3801025Z TRACE:: Engine.Run(): Disconnecting from brokerage...
+2026-02-16T23:17:24.3803153Z TRACE:: Engine.Run(): Disposing of setup handler...
+2026-02-16T23:17:24.3804024Z TRACE:: Engine.Main(): Analysis Completed and Results Posted.
+2026-02-16T23:17:24.3811895Z TRACE:: DataMonitor.Exit(): start...
+2026-02-16T23:17:24.3813421Z TRACE:: StopSafely(): Waiting for '' thread to stop...
+2026-02-16T23:17:24.3821717Z TRACE:: DataMonitor.GenerateReport():
+DATA USAGE:: Total data requests 0
+DATA USAGE:: Succeeded data requests 0
+DATA USAGE:: Failed data requests 0
+DATA USAGE:: Failed data requests percentage 0%
+DATA USAGE:: Total universe data requests 0
+DATA USAGE:: Succeeded universe data requests 0
+DATA USAGE:: Failed universe data requests 0
+DATA USAGE:: Failed universe data requests percentage 0%
+2026-02-16T23:17:24.3863162Z TRACE:: DataMonitor.Exit(): end
+2026-02-16T23:17:24.3883449Z TRACE:: Engine.Main(): Packet removed from queue: 1838686106
+2026-02-16T23:17:24.3887337Z TRACE:: LeanEngineSystemHandlers.Dispose(): start...
+2026-02-16T23:17:24.3895191Z TRACE:: LeanEngineSystemHandlers.Dispose(): Disposed of system handlers.
+2026-02-16T23:17:24.3898855Z TRACE:: LeanEngineAlgorithmHandlers.Dispose(): start...
+2026-02-16T23:17:24.3901332Z TRACE:: LocalObjectStore.Dispose(): start...
+2026-02-16T23:17:24.3905002Z TRACE:: LocalObjectStore.Dispose(): end
+2026-02-16T23:17:24.3907985Z TRACE:: LeanEngineAlgorithmHandlers.Dispose(): Disposed of algorithm handlers.

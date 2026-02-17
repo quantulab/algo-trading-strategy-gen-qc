@@ -1,0 +1,73 @@
+Launching analysis for 1605047226 with LEAN Engine v2.5.0.0
+2020-01-01 00:00:00 Warning: AddUniverse(coarseSelector, fineSelector) is obsolete, please use AddUniverse(Func<IEnumerable<Fundamental>, IEnumerable<Symbol>> selector) instead.
+2020-01-01 00:00:00 ML model not found: hvlf_model_1h.pkl
+2020-01-01 00:00:00 ML model not found: hvlf_model_4h.pkl
+2020-01-01 00:00:00 HVLF Strategy initialized: news=True, ml=True, shorts=True
+2019-12-02 00:00:00 Algorithm starting warm up...
+2019-12-02 10:00:00 Market open: 2019-12-02 10:00:00
+2019-12-02 15:50:00 Market close: 2019-12-02 15:50:00
+2019-12-02 15:50:00 End of day: 0 open positions
+2019-12-03 10:00:00 Market open: 2019-12-03 10:00:00
+2019-12-03 15:50:00 Market close: 2019-12-03 15:50:00
+2019-12-03 15:50:00 End of day: 0 open positions
+2019-12-04 10:00:00 Market open: 2019-12-04 10:00:00
+2019-12-04 15:50:00 Market close: 2019-12-04 15:50:00
+2019-12-04 15:50:00 End of day: 0 open positions
+2019-12-05 10:00:00 Market open: 2019-12-05 10:00:00
+2019-12-05 15:50:00 Market close: 2019-12-05 15:50:00
+2019-12-05 15:50:00 End of day: 0 open positions
+2019-12-06 10:00:00 Market open: 2019-12-06 10:00:00
+2019-12-06 15:50:00 Market close: 2019-12-06 15:50:00
+2019-12-06 15:50:00 End of day: 0 open positions
+2019-12-09 10:00:00 Market open: 2019-12-09 10:00:00
+2019-12-09 15:50:00 Market close: 2019-12-09 15:50:00
+2019-12-09 15:50:00 End of day: 0 open positions
+2019-12-10 10:00:00 Market open: 2019-12-10 10:00:00
+2019-12-10 15:50:00 Market close: 2019-12-10 15:50:00
+2019-12-10 15:50:00 End of day: 0 open positions
+2019-12-11 10:00:00 Market open: 2019-12-11 10:00:00
+2019-12-11 15:50:00 Market close: 2019-12-11 15:50:00
+2019-12-11 15:50:00 End of day: 0 open positions
+2019-12-12 10:00:00 Market open: 2019-12-12 10:00:00
+2019-12-12 15:50:00 Market close: 2019-12-12 15:50:00
+2019-12-12 15:50:00 End of day: 0 open positions
+2019-12-13 10:00:00 Market open: 2019-12-13 10:00:00
+2019-12-13 15:50:00 Market close: 2019-12-13 15:50:00
+2019-12-13 15:50:00 End of day: 0 open positions
+2019-12-16 10:00:00 Market open: 2019-12-16 10:00:00
+2019-12-16 15:50:00 Market close: 2019-12-16 15:50:00
+2019-12-16 15:50:00 End of day: 0 open positions
+2019-12-17 10:00:00 Market open: 2019-12-17 10:00:00
+2019-12-17 15:50:00 Market close: 2019-12-17 15:50:00
+2019-12-17 15:50:00 End of day: 0 open positions
+2019-12-18 10:00:00 Market open: 2019-12-18 10:00:00
+2019-12-18 15:50:00 Market close: 2019-12-18 15:50:00
+2019-12-18 15:50:00 End of day: 0 open positions
+2019-12-19 10:00:00 Market open: 2019-12-19 10:00:00
+2019-12-19 15:50:00 Market close: 2019-12-19 15:50:00
+2019-12-19 15:50:00 End of day: 0 open positions
+2019-12-20 10:00:00 Market open: 2019-12-20 10:00:00
+2019-12-20 15:50:00 Market close: 2019-12-20 15:50:00
+2019-12-20 15:50:00 End of day: 0 open positions
+2019-12-23 10:00:00 Market open: 2019-12-23 10:00:00
+2019-12-23 15:50:00 Market close: 2019-12-23 15:50:00
+2019-12-23 15:50:00 End of day: 0 open positions
+2019-12-24 10:00:00 Market open: 2019-12-24 10:00:00
+2019-12-24 12:50:00 Market close: 2019-12-24 12:50:00
+2019-12-24 12:50:00 End of day: 0 open positions
+2019-12-26 10:00:00 Market open: 2019-12-26 10:00:00
+2019-12-26 15:50:00 Market close: 2019-12-26 15:50:00
+2019-12-26 15:50:00 End of day: 0 open positions
+2019-12-27 10:00:00 Market open: 2019-12-27 10:00:00
+2019-12-27 15:50:00 Market close: 2019-12-27 15:50:00
+2019-12-27 15:50:00 End of day: 0 open positions
+2019-12-30 10:00:00 Market open: 2019-12-30 10:00:00
+2019-12-30 15:50:00 Market close: 2019-12-30 15:50:00
+2019-12-30 15:50:00 End of day: 0 open positions
+Runtime Error: HVLFScreener.screen() missing 1 required positional argument: 'universe'
+  at OnScreeningInterval
+    self._long_candidates, self._short_candidates = self._screener.screen()
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^
+ in main.py: line 396
+
+Algorithm Id:(1605047226) completed in 0.63 seconds at 12k data points per second. Processing total of 7,625 data points.

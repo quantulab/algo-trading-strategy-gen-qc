@@ -1,0 +1,9 @@
+Launching analysis for 1780251110 with LEAN Engine v2.5.0.0
+2017-03-03 00:00:00 Algorithm starting warm up...
+Runtime Error: 'SymbolData' object has no attribute 'IsReady'
+  at check_signals
+    if not data.IsReady:
+           ^^^^^^^^^^^^
+ in trend_following_ma.py: line 84
+
+Algorithm Id:(1780251110) completed in 0.45 seconds at 2k data points per second. Processing total of 1,067 data points.

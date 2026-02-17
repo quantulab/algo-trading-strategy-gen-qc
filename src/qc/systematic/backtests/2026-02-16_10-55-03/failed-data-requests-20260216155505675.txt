@@ -1,0 +1,6 @@
+/equity/usa/daily/efa.zip
+/equity/usa/daily/tlt.zip
+/equity/usa/daily/gld.zip
+/equity/usa/daily/gld.zip
+/equity/usa/daily/efa.zip
+/equity/usa/daily/tlt.zip

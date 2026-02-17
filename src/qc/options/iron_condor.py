@@ -41,25 +41,25 @@ class IronCondorStrategy(QCAlgorithm):
         self.max_loss_multiplier = 2.0  # Max loss = 2x credit
 
         # Underlying
-        self.underlying = self.AddEquity("SPY", Resolution.MINUTE).symbol
+        self.underlying = self.AddEquity("SPY", Resolution.Minute).Symbol
 
         # Add options
-        option = self.add_option("SPY", Resolution.MINUTE)
+        option = self.AddOption("SPY", Resolution.Minute)
         option.set_filter(self.option_filter)
 
         # Tracking
         self.condor_positions = {}
 
         # Schedule
-        self.Schedule.on(
-            self.DateRules.every_day(),
-            self.TimeRules.after_market_open("SPY", 30),
-            self.check_entries
+        self.Schedule.On(
+            self.DateRules.EveryDay(),
+            self.TimeRules.AfterMarketOpen("SPY", 30),
+            self.CheckEntries
         )
 
-        self.Schedule.on(
-            self.DateRules.every_day(),
-            self.TimeRules.every(timedelta(hours=1)),
+        self.Schedule.On(
+            self.DateRules.EveryDay(),
+            self.TimeRules.Every(timedelta(hours=1)),
             self.manage_positions
         )
 
@@ -69,7 +69,7 @@ class IronCondorStrategy(QCAlgorithm):
             .strikes(-20, 20) \
             .expiration(timedelta(self.min_dte), timedelta(self.max_dte))
 
-    def check_entries(self):
+    def CheckEntries(self):
         """Check for new iron condor entries."""
         if self.IsWarmingUp:
             return
@@ -79,7 +79,7 @@ class IronCondorStrategy(QCAlgorithm):
             return
 
         # Check IV rank (simplified - use VIX as proxy)
-        vix_history = self.History(self.add_data(CBOE, "VIX").symbol, 252, Resolution.DAILY)
+        vix_history = self.History(self.AddData(CBOE, "VIX").Symbol, 252, Resolution.Daily)
         if vix_history.empty:
             return
 
@@ -151,24 +151,24 @@ class IronCondorStrategy(QCAlgorithm):
 
         # Position size (2% portfolio risk)
         max_risk = self.wing_width - credit
-        risk_amount = self.Portfolio.total_portfolio_value * 0.02
+        risk_amount = self.Portfolio.TotalPortfolioValue * 0.02
         contracts_count = int(risk_amount / (max_risk * 100))
         contracts_count = max(1, min(contracts_count, 5))
 
         # Enter condor
-        self.MarketOrder(short_put.symbol, contracts_count, tag="IC_SHORT_PUT")
-        self.MarketOrder(long_put.symbol, -contracts_count, tag="IC_LONG_PUT")
-        self.MarketOrder(short_call.symbol, contracts_count, tag="IC_SHORT_CALL")
-        self.MarketOrder(long_call.symbol, -contracts_count, tag="IC_LONG_CALL")
+        self.MarketOrder(short_put.Symbol, contracts_count, tag="IC_SHORT_PUT")
+        self.MarketOrder(long_put.Symbol, -contracts_count, tag="IC_LONG_PUT")
+        self.MarketOrder(short_call.Symbol, contracts_count, tag="IC_SHORT_CALL")
+        self.MarketOrder(long_call.Symbol, -contracts_count, tag="IC_LONG_CALL")
 
         condor_id = f"IC_{self.time.strftime('%Y%m%d_%H%M')}"
         self.condor_positions[condor_id] = {
             'entry_time': self.time,
             'expiry': closest_expiry,
-            'short_put': short_put.symbol,
-            'long_put': long_put.symbol,
-            'short_call': short_call.symbol,
-            'long_call': long_call.symbol,
+            'short_put': short_put.Symbol,
+            'long_put': long_put.Symbol,
+            'short_call': short_call.Symbol,
+            'long_call': long_call.Symbol,
             'credit': credit,
             'max_profit': credit,
             'max_loss': max_risk,
@@ -228,7 +228,7 @@ class IronCondorStrategy(QCAlgorithm):
 
         for leg in ['short_put', 'long_put', 'short_call', 'long_call']:
             symbol = pos[leg]
-            if self.Portfolio[symbol].invested:
+            if self.Portfolio[symbol].Invested:
                 self.Liquidate(symbol, tag=f"CLOSE_{reason}")
 
         self.Log(f"CLOSE CONDOR: {condor_id} | {reason}")

@@ -1,0 +1,84 @@
+# HVLF Strategy Variant Configurations
+#
+# This file defines multiple strategy variants for parallel execution
+# and comparison. Each variant can have different feature toggles,
+# factor weights, and risk parameters.
+
+variants:
+  - id: v1_technical
+    name: "Technical Only"
+    description: "Baseline using technical indicators without ML or news"
+    ml_enabled: false
+    news_enabled: false
+    shorts_enabled: true
+    technical_weight: 1.0
+    news_weight: 0.0
+    ml_weight: 0.0
+    long_bias: 0.0
+    max_risk_per_trade: 0.02
+    max_position_pct: 0.10
+    max_exposure_pct: 0.50
+
+  - id: v2_ml_enhanced
+    name: "ML Enhanced"
+    description: "Technical + ML price direction predictions"
+    ml_enabled: true
+    news_enabled: false
+    shorts_enabled: true
+    technical_weight: 0.5
+    news_weight: 0.0
+    ml_weight: 0.5
+    long_bias: 0.0
+    max_risk_per_trade: 0.02
+    max_position_pct: 0.10
+    max_exposure_pct: 0.50
+
+  - id: v3_full_ensemble
+    name: "Full Ensemble"
+    description: "Technical + ML + News sentiment combined"
+    ml_enabled: true
+    news_enabled: true
+    shorts_enabled: true
+    technical_weight: 0.4
+    news_weight: 0.3
+    ml_weight: 0.3
+    long_bias: 0.0
+    max_risk_per_trade: 0.02
+    max_position_pct: 0.10
+    max_exposure_pct: 0.50
+
+  - id: v4_long_only
+    name: "Long Only (Full)"
+    description: "Full ensemble, long positions only"
+    ml_enabled: true
+    news_enabled: true
+    shorts_enabled: false
+    technical_weight: 0.4
+    news_weight: 0.3
+    ml_weight: 0.3
+    long_bias: 1.0
+    max_risk_per_trade: 0.02
+    max_position_pct: 0.10
+    max_exposure_pct: 0.50
+
+  - id: v5_news_driven
+    name: "News Driven"
+    description: "Heavy emphasis on news sentiment"
+    ml_enabled: false
+    news_enabled: true
+    shorts_enabled: true
+    technical_weight: 0.4
+    news_weight: 0.6
+    ml_weight: 0.0
+    long_bias: 0.0
+    max_risk_per_trade: 0.02
+    max_position_pct: 0.10
+    max_exposure_pct: 0.50
+
+# Ensemble configuration for aggregating signals across variants
+ensemble:
+  aggregation_mode: majority  # majority | weighted | best_performer
+  capital_split_mode: equal   # single | equal | proportional
+  max_total_exposure: 0.50
+  sharpe_weighting: true
+  lookback_trades: 20

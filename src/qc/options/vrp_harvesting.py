@@ -37,10 +37,10 @@ class VRPHarvestingStrategy(QCAlgorithm):
         self.max_loss_pct = 0.15  # 15% max loss
 
         # Underlying
-        self.underlying = self.AddEquity("SPY", Resolution.MINUTE).symbol
+        self.underlying = self.AddEquity("SPY", Resolution.Minute).Symbol
 
         # Add options
-        option = self.add_option("SPY", Resolution.MINUTE)
+        option = self.AddOption("SPY", Resolution.Minute)
         option.set_filter(timedelta(25), timedelta(45))
 
         # Tracking
@@ -51,15 +51,15 @@ class VRPHarvestingStrategy(QCAlgorithm):
         self.returns_history = []
 
         # Schedule
-        self.Schedule.on(
-            self.DateRules.every_day(),
-            self.TimeRules.after_market_open("SPY", 30),
+        self.Schedule.On(
+            self.DateRules.EveryDay(),
+            self.TimeRules.AfterMarketOpen("SPY", 30),
             self.daily_check
         )
 
-        self.Schedule.on(
-            self.DateRules.every_day(),
-            self.TimeRules.after_market_open("SPY", 60),
+        self.Schedule.On(
+            self.DateRules.EveryDay(),
+            self.TimeRules.AfterMarketOpen("SPY", 60),
             self.rebalance_delta
         )
 
@@ -77,7 +77,7 @@ class VRPHarvestingStrategy(QCAlgorithm):
 
     def update_volatility(self):
         """Update realized volatility calculation."""
-        history = self.History(self.underlying, 2, Resolution.DAILY)
+        history = self.History(self.underlying, 2, Resolution.Daily)
         if not history.empty:
             ret = history['close'].pct_change().iloc[-1]
             self.returns_history.append(ret)
@@ -156,12 +156,12 @@ class VRPHarvestingStrategy(QCAlgorithm):
         premium = atm_put.bid_price + atm_call.bid_price
 
         # Position size (1% portfolio risk)
-        risk_amount = self.Portfolio.total_portfolio_value * 0.01
+        risk_amount = self.Portfolio.TotalPortfolioValue * 0.01
         contracts_count = max(1, int(risk_amount / (premium * 100)))
 
         # Sell straddle
-        self.MarketOrder(atm_put.symbol, contracts_count, tag="SELL_PUT")
-        self.MarketOrder(atm_call.symbol, contracts_count, tag="SELL_CALL")
+        self.MarketOrder(atm_put.Symbol, contracts_count, tag="SELL_PUT")
+        self.MarketOrder(atm_call.Symbol, contracts_count, tag="SELL_CALL")
 
         # Calculate initial delta and hedge
         put_delta = atm_put.greeks.delta if atm_put.greeks else -0.5
@@ -176,8 +176,8 @@ class VRPHarvestingStrategy(QCAlgorithm):
             'entry_time': self.time,
             'expiry': closest_expiry,
             'strike': atm_strike,
-            'put': atm_put.symbol,
-            'call': atm_call.symbol,
+            'put': atm_put.Symbol,
+            'call': atm_call.Symbol,
             'contracts': contracts_count,
             'premium': premium,
             'iv': iv,
@@ -211,7 +211,7 @@ class VRPHarvestingStrategy(QCAlgorithm):
         net_delta = (put_delta + call_delta) * pos['contracts'] * 100
 
         # Current hedge
-        current_hedge = self.Portfolio[self.underlying].quantity
+        current_hedge = self.Portfolio[self.underlying].Quantity
 
         # Required adjustment
         target_hedge = -int(net_delta)

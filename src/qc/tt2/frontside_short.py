@@ -38,47 +38,47 @@ class FrontsideShortStrategy(QCAlgorithm):
         self.max_loss_pct = 0.12  # 12% max loss (golden rule)
 
         # Universe - small caps for momentum plays
-        self.UniverseSettings.resolution = Resolution.MINUTE
-        self.AddUniverse(self.coarse_selection)
+        self.UniverseSettings.Resolution = Resolution.Minute
+        self.AddUniverse(self.CoarseSelection)
 
         # Tracking
-        self.symbol_data = {}
+        self.Symbol_data = {}
         self.runner_tracking = {}  # Track multi-day runners
         self.positions = {}
 
         # Schedule
-        self.Schedule.on(
-            self.DateRules.every_day(),
-            self.TimeRules.after_market_open("SPY", 30),
-            self.scan_for_setups
+        self.Schedule.On(
+            self.DateRules.EveryDay(),
+            self.TimeRules.AfterMarketOpen("SPY", 30),
+            self.ScanForSetups
         )
 
-        self.Schedule.on(
-            self.DateRules.every_day(),
-            self.TimeRules.every(timedelta(minutes=15)),
-            self.check_entries
+        self.Schedule.On(
+            self.DateRules.EveryDay(),
+            self.TimeRules.Every(timedelta(minutes=15)),
+            self.CheckEntries
         )
 
-    def coarse_selection(self, coarse):
+    def CoarseSelection(self, coarse):
         """Select liquid small caps with recent gains."""
         selected = [x for x in coarse
-                   if x.has_fundamental_data
-                   and x.price > 1 and x.price < 50
-                   and x.dollar_volume > 1000000]
+                   if x.HasFundamentalData
+                   and x.Price > 1 and x.Price < 50
+                   and x.DollarVolume > 1000000]
 
-        return [x.symbol for x in sorted(selected,
-                key=lambda x: x.dollar_volume, reverse=True)[:100]]
+        return [x.Symbol for x in sorted(selected,
+                key=lambda x: x.DollarVolume, reverse=True)[:100]]
 
-    def scan_for_setups(self):
+    def ScanForSetups(self):
         """Scan for multi-day runner setups."""
         if self.IsWarmingUp:
             return
 
-        for symbol in self.ActiveSecurities.keys:
-            if symbol not in self.symbol_data:
-                self.symbol_data[symbol] = SymbolData(self, symbol)
+        for symbol in self.ActiveSecurities.Keys:
+            if symbol not in self.Symbol_data:
+                self.Symbol_data[symbol] = SymbolData(self, symbol)
 
-            data = self.symbol_data[symbol]
+            data = self.Symbol_data[symbol]
             if not data.is_ready:
                 continue
 
@@ -87,7 +87,7 @@ class FrontsideShortStrategy(QCAlgorithm):
 
     def evaluate_runner(self, symbol, data):
         """Evaluate if stock qualifies as multi-day runner."""
-        history = self.History(symbol, 10, Resolution.DAILY)
+        history = self.History(symbol, 10, Resolution.Daily)
         if history.empty or len(history) < 5:
             return
 
@@ -137,13 +137,13 @@ class FrontsideShortStrategy(QCAlgorithm):
                 'prev_day_close': yesterday['close']
             }
 
-    def check_entries(self):
+    def CheckEntries(self):
         """Check for short entry signals."""
         if self.IsWarmingUp:
             return
 
         for symbol, runner in list(self.runner_tracking.items()):
-            if self.Portfolio[symbol].invested:
+            if self.Portfolio[symbol].Invested:
                 continue
 
             # Must be Day 2+ with exhaustion
@@ -158,7 +158,7 @@ class FrontsideShortStrategy(QCAlgorithm):
             pdl = runner['prev_day_low']
 
             # Get today's high
-            today_history = self.History(symbol, 1, Resolution.MINUTE)
+            today_history = self.History(symbol, 1, Resolution.Minute)
             if today_history.empty:
                 continue
 
@@ -194,11 +194,11 @@ class FrontsideShortStrategy(QCAlgorithm):
 
         # Calculate shares with max 12% loss cap
         max_loss_pct = min(stop_distance / price, self.max_loss_pct)
-        risk_amount = self.Portfolio.total_portfolio_value * 0.02  # 2% risk
+        risk_amount = self.Portfolio.TotalPortfolioValue * 0.02  # 2% risk
         shares = int(risk_amount / (price * max_loss_pct))
 
         # Max 5% of portfolio
-        max_shares = int(self.Portfolio.total_portfolio_value * 0.05 / price)
+        max_shares = int(self.Portfolio.TotalPortfolioValue * 0.05 / price)
         shares = min(shares, max_shares)
 
         if shares <= 0:
@@ -221,7 +221,7 @@ class FrontsideShortStrategy(QCAlgorithm):
     def OnData(self, data):
         """Monitor positions for exits."""
         for symbol in list(self.positions.keys()):
-            if not self.Portfolio[symbol].invested:
+            if not self.Portfolio[symbol].Invested:
                 self.cleanup(symbol)
                 continue
 
@@ -268,9 +268,9 @@ class SymbolData:
     """Per-symbol data container."""
 
     def __init__(self, algorithm, symbol):
-        self.symbol = symbol
+        self.Symbol = symbol
         self.algorithm = algorithm
 
     @property
     def is_ready(self):
-        return self.algorithm.securities[self.symbol].has_data
+        return self.algorithm.securities[self.Symbol].has_data

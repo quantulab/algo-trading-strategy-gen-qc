@@ -2,7 +2,36 @@
   "permissions": {
     "allow": [
       "Bash(uv run python:*)",
-      "Bash(ln:*)"
+      "Bash(ln:*)",
+      "Bash(lean:*)",
+      "Bash(pip show:*)",
+      "Bash(pip3 show:*)",
+      "Bash(pip3 install:*)",
+      "Bash(uv pip install:*)",
+      "Bash(source:*)",
+      "Bash(ls:*)",
+      "Bash(python3 -m py_compile:*)",
+      "Bash(for f in src/qc/**/*.py)",
+      "Bash(do)",
+      "Bash(if [[ ! \"$f\" == *\"__init__\"* ]])",
+      "Bash(then)",
+      "Bash(echo:*)",
+      "Bash(fi)",
+      "Bash(done)",
+      "Bash(python3:*)",
+      "Bash(pip install:*)",
+      "Bash(.venv/bin/python3:*)",
+      "Bash(.venv/bin/lean backtest:*)",
+      "Bash(/Users/nvega/Documents/src/algo/pipelines/strategy-generator/.venv/bin/lean backtest:*)",
+      "Bash(find:*)",
+      "Bash(git fetch:*)",
+      "Bash(.specify/scripts/bash/create-new-feature.sh:*)",
+      "Bash(.specify/scripts/bash/setup-plan.sh:*)",
+      "Bash(.specify/scripts/bash/update-agent-context.sh:*)",
+      "Bash(.specify/scripts/bash/check-prerequisites.sh:*)",
+      "Bash(test:*)",
+      "Bash(python -m py_compile:*)",
+      "Bash(dotnet:*)"
     ]
   }
 }

@@ -49,62 +49,62 @@ class MultiFactorStrategy(QCAlgorithm):
         }
 
         # Universe
-        self.UniverseSettings.resolution = Resolution.DAILY
-        self.AddUniverse(self.coarse_selection, self.fine_selection)
+        self.UniverseSettings.Resolution = Resolution.Daily
+        self.AddUniverse(self.CoarseSelection, self.FineSelection)
 
         # Tracking
         self.factor_scores = {}
         self.selected_stocks = []
 
         # Schedule monthly rebalance
-        self.Schedule.on(
-            self.DateRules.month_start(),
-            self.TimeRules.after_market_open("SPY", 60),
+        self.Schedule.On(
+            self.DateRules.MonthStart(),
+            self.TimeRules.AfterMarketOpen("SPY", 60),
             self.rebalance
         )
 
         # Warmup
-        self.SetWarmUp(252, Resolution.DAILY)
+        self.SetWarmUp(252, Resolution.Daily)
 
-    def coarse_selection(self, coarse):
+    def CoarseSelection(self, coarse):
         """Coarse universe filter."""
         # Large cap, liquid stocks
         filtered = [x for x in coarse
-                   if x.has_fundamental_data
-                   and x.price > 10
-                   and x.dollar_volume > 5000000]
+                   if x.HasFundamentalData
+                   and x.Price > 10
+                   and x.DollarVolume > 5000000]
 
         # Sort by dollar volume
-        sorted_by_volume = sorted(filtered, key=lambda x: x.dollar_volume, reverse=True)
+        sorted_by_volume = sorted(filtered, key=lambda x: x.DollarVolume, reverse=True)
 
-        return [x.symbol for x in sorted_by_volume[:500]]
+        return [x.Symbol for x in sorted_by_volume[:500]]
 
-    def fine_selection(self, fine):
+    def FineSelection(self, fine):
         """Fine universe filter with factor calculation."""
         if self.IsWarmingUp:
             return []
 
         # Filter for required data
         filtered = [x for x in fine
-                   if x.market_cap > 10e9  # $10B+ market cap
+                   if x.MarketCap > 10e9  # $10B+ market cap
                    and x.valuation_ratios.pe_ratio > 0
                    and x.operation_ratios.roe.value is not None]
 
         if len(filtered) < self.num_stocks:
-            return [x.symbol for x in filtered]
+            return [x.Symbol for x in filtered]
 
         # Calculate factor scores
         self.calculate_factors(filtered)
 
         # Sort by combined score
         sorted_stocks = sorted(filtered,
-                              key=lambda x: self.factor_scores.get(x.symbol, {}).get('combined', 0),
+                              key=lambda x: self.factor_scores.get(x.Symbol, {}).get('combined', 0),
                               reverse=True)
 
         # Apply sector constraints
         selected = self.apply_sector_constraints(sorted_stocks)
 
-        self.selected_stocks = [x.symbol for x in selected[:self.num_stocks]]
+        self.selected_stocks = [x.Symbol for x in selected[:self.num_stocks]]
         return self.selected_stocks
 
     def calculate_factors(self, stocks):
@@ -118,10 +118,10 @@ class MultiFactorStrategy(QCAlgorithm):
         volatility_data = []
 
         for stock in stocks:
-            symbol = stock.symbol
+            symbol = stock.Symbol
 
             # Momentum: 12-1 month return
-            history = self.History(symbol, 252, Resolution.DAILY)
+            history = self.History(symbol, 252, Resolution.Daily)
             if len(history) >= 252:
                 prices = history['close'].values
                 mom_12_1 = (prices[-21] - prices[0]) / prices[0]  # Skip recent month
@@ -211,7 +211,7 @@ class MultiFactorStrategy(QCAlgorithm):
 
         # Liquidate stocks no longer in selection
         for symbol in self.Portfolio.keys:
-            if symbol not in self.selected_stocks and self.Portfolio[symbol].invested:
+            if symbol not in self.selected_stocks and self.Portfolio[symbol].Invested:
                 self.Liquidate(symbol, tag="REMOVED_FROM_UNIVERSE")
 
         # Set target weights
@@ -225,15 +225,15 @@ class MultiFactorStrategy(QCAlgorithm):
             target_weight = base_weight * (1 + weight_adjustment)
             target_weight = min(target_weight, self.max_position_pct)
 
-            self.set_holdings(symbol, target_weight)
+            self.SetHoldings(symbol, target_weight)
 
         self.Log(f"REBALANCED: {n_stocks} positions")
 
     def OnSecuritiesChanged(self, changes):
         """Handle universe changes."""
         for security in changes.removed_securities:
-            if self.Portfolio[security.symbol].invested:
-                self.Liquidate(security.symbol, tag="UNIVERSE_EXIT")
+            if self.Portfolio[security.Symbol].Invested:
+                self.Liquidate(security.Symbol, tag="UNIVERSE_EXIT")
 
     def OnData(self, data):
         """Process incoming data."""

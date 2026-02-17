@@ -46,7 +46,7 @@ class TT2DailyResistanceShortStrategy(QCAlgorithm):
         self.max_hold_days = 5
 
         # Track securities
-        self.symbol_data = {}
+        self.Symbol_data = {}
         self.active_positions = {}
 
         # Schedule daily analysis
@@ -89,20 +89,20 @@ class TT2DailyResistanceShortStrategy(QCAlgorithm):
         """Handle universe changes"""
         for security in changes.RemovedSecurities:
             symbol = security.Symbol
-            if symbol in self.symbol_data:
-                del self.symbol_data[symbol]
+            if symbol in self.Symbol_data:
+                del self.Symbol_data[symbol]
 
         for security in changes.AddedSecurities:
             symbol = security.Symbol
-            if symbol not in self.symbol_data:
-                self.symbol_data[symbol] = ResistanceSymbolData(self, symbol)
+            if symbol not in self.Symbol_data:
+                self.Symbol_data[symbol] = ResistanceSymbolData(self, symbol)
 
     def DailyAnalysis(self):
         """Run daily analysis for resistance setups"""
         if self.IsWarmingUp:
             return
 
-        for symbol, symbol_data in self.symbol_data.items():
+        for symbol, symbol_data in self.Symbol_data.items():
             if not symbol_data.IsReady:
                 continue
 
@@ -153,7 +153,7 @@ class TT2DailyResistanceShortStrategy(QCAlgorithm):
             return
 
         # Check for rejection signals on watched stocks
-        for symbol, symbol_data in self.symbol_data.items():
+        for symbol, symbol_data in self.Symbol_data.items():
             if not symbol_data.watching_for_rejection:
                 continue
 
@@ -310,8 +310,8 @@ class TT2DailyResistanceShortStrategy(QCAlgorithm):
             current_price = self.Securities[symbol].Price
 
             # Check for bearish daily close (continuation signal)
-            if symbol in self.symbol_data:
-                symbol_data = self.symbol_data[symbol]
+            if symbol in self.Symbol_data:
+                symbol_data = self.Symbol_data[symbol]
                 if symbol_data.IsBearishDailyCandle():
                     # Trail stop tighter
                     position['stop_price'] = min(
@@ -332,7 +332,7 @@ class ResistanceSymbolData:
 
     def __init__(self, algorithm, symbol):
         self.algorithm = algorithm
-        self.symbol = symbol
+        self.Symbol = symbol
 
         # Daily price history
         self.daily_highs = deque(maxlen=90)

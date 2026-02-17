@@ -45,7 +45,7 @@ class TrendFollowingMAStrategy(QCAlgorithm):
         self.max_portfolio_heat = 0.25  # 25% max portfolio at risk
 
         # Universe - multi-asset trend following
-        self.symbols_config = [
+        self.Symbols_config = [
             ("SPY", "Equity"),
             ("QQQ", "Equity"),
             ("IWM", "Equity"),
@@ -55,13 +55,13 @@ class TrendFollowingMAStrategy(QCAlgorithm):
             ("GLD", "Equity"),
         ]
 
-        self.symbol_data = {}
-        for ticker, _ in self.symbols_config:
-            security = self.AddEquity(ticker, Resolution.DAILY)
-            self.symbol_data[security.symbol] = SymbolData(self, security.symbol)
+        self.Symbol_data = {}
+        for ticker, _ in self.Symbols_config:
+            security = self.AddEquity(ticker, Resolution.Daily)
+            self.Symbol_data[security.Symbol] = SymbolData(self, security.Symbol)
 
         # Warmup
-        self.SetWarmUp(self.trend_period + 10, Resolution.DAILY)
+        self.SetWarmUp(self.trend_period + 10, Resolution.Daily)
 
         # Tracking
         self.entry_prices = {}
@@ -69,9 +69,9 @@ class TrendFollowingMAStrategy(QCAlgorithm):
         self.trailing_stops = {}
 
         # Schedule rebalance
-        self.Schedule.on(
-            self.DateRules.every_day(),
-            self.TimeRules.after_market_open("SPY", 30),
+        self.Schedule.On(
+            self.DateRules.EveryDay(),
+            self.TimeRules.AfterMarketOpen("SPY", 30),
             self.check_signals
         )
 
@@ -80,7 +80,7 @@ class TrendFollowingMAStrategy(QCAlgorithm):
         if self.IsWarmingUp:
             return
 
-        for symbol, data in self.symbol_data.items():
+        for symbol, data in self.Symbol_data.items():
             if not data.is_ready:
                 continue
 
@@ -89,14 +89,14 @@ class TrendFollowingMAStrategy(QCAlgorithm):
 
     def check_entry(self, symbol, data):
         """Check for entry signals based on MA crossover."""
-        if self.Portfolio[symbol].invested:
+        if self.Portfolio[symbol].Invested:
             return
 
         # Get indicator values
-        fast = data.fast_ema.current.value
-        slow = data.slow_ema.current.value
-        trend = data.trend_sma.current.value
-        adx = data.adx.current.value
+        fast = data.fast_ema.Current.Value
+        slow = data.slow_ema.Current.Value
+        trend = data.trend_sma.Current.Value
+        adx = data.adx.Current.Value
         price = self.Securities[symbol].price
 
         # ADX filter - only trade in trending markets
@@ -104,7 +104,7 @@ class TrendFollowingMAStrategy(QCAlgorithm):
             return
 
         # Check portfolio heat
-        current_heat = len([s for s in self.symbol_data if self.Portfolio[s].invested]) * self.risk_per_trade
+        current_heat = len([s for s in self.Symbol_data if self.Portfolio[s].Invested]) * self.risk_per_trade
         if current_heat >= self.max_portfolio_heat:
             return
 
@@ -123,10 +123,10 @@ class TrendFollowingMAStrategy(QCAlgorithm):
     def enter_position(self, symbol, data, direction):
         """Enter position with ATR-based sizing."""
         price = self.Securities[symbol].price
-        atr = data.atr.current.value
+        atr = data.atr.Current.Value
 
         # Position sizing: Risk / ATR
-        risk_amount = self.Portfolio.total_portfolio_value * self.risk_per_trade
+        risk_amount = self.Portfolio.TotalPortfolioValue * self.risk_per_trade
         stop_distance = atr * self.atr_stop_multiplier
 
         if stop_distance <= 0:
@@ -135,7 +135,7 @@ class TrendFollowingMAStrategy(QCAlgorithm):
         shares = int(risk_amount / stop_distance)
 
         # Apply max position limit
-        max_shares = int(self.Portfolio.total_portfolio_value * self.max_position_pct / price)
+        max_shares = int(self.Portfolio.TotalPortfolioValue * self.max_position_pct / price)
         shares = min(shares, max_shares)
 
         if shares <= 0:
@@ -161,15 +161,15 @@ class TrendFollowingMAStrategy(QCAlgorithm):
 
     def check_exit(self, symbol, data):
         """Check exit conditions."""
-        if not self.Portfolio[symbol].invested:
+        if not self.Portfolio[symbol].Invested:
             return
 
         price = self.Securities[symbol].price
-        is_long = self.Portfolio[symbol].quantity > 0
-        atr = data.atr.current.value
-        fast = data.fast_ema.current.value
-        slow = data.slow_ema.current.value
-        trend = data.trend_sma.current.value
+        is_long = self.Portfolio[symbol].Quantity > 0
+        atr = data.atr.Current.Value
+        fast = data.fast_ema.Current.Value
+        slow = data.slow_ema.Current.Value
+        trend = data.trend_sma.Current.Value
 
         exit_reason = None
 
@@ -216,7 +216,7 @@ class TrendFollowingMAStrategy(QCAlgorithm):
             return
 
         price = self.Securities[symbol].price
-        atr = data.atr.current.value
+        atr = data.atr.Current.Value
         trail_distance = atr * self.atr_trail_multiplier
 
         if is_long:
@@ -236,29 +236,29 @@ class TrendFollowingMAStrategy(QCAlgorithm):
 
     def OnData(self, data):
         """Update previous values for crossover detection."""
-        for symbol, sd in self.symbol_data.items():
-            if sd.fast_ema.is_ready:
-                sd.prev_fast = sd.fast_ema.current.value
-            if sd.slow_ema.is_ready:
-                sd.prev_slow = sd.slow_ema.current.value
+        for symbol, sd in self.Symbol_data.items():
+            if sd.fast_ema.IsReady:
+                sd.prev_fast = sd.fast_ema.Current.Value
+            if sd.slow_ema.IsReady:
+                sd.prev_slow = sd.slow_ema.Current.Value
 
 
 class SymbolData:
     """Container for per-symbol indicators."""
 
     def __init__(self, algorithm, symbol):
-        self.symbol = symbol
+        self.Symbol = symbol
 
         # Moving averages
-        self.fast_ema = algorithm.ema(symbol, 20, Resolution.DAILY)
-        self.slow_ema = algorithm.ema(symbol, 50, Resolution.DAILY)
-        self.trend_sma = algorithm.sma(symbol, 200, Resolution.DAILY)
+        self.fast_ema = algorithm.EMA(symbol, 20, Resolution.Daily)
+        self.slow_ema = algorithm.EMA(symbol, 50, Resolution.Daily)
+        self.trend_sma = algorithm.SMA(symbol, 200, Resolution.Daily)
 
         # Trend strength
-        self.adx = algorithm.adx(symbol, 14, Resolution.DAILY)
+        self.adx = algorithm.ADX(symbol, 14, Resolution.Daily)
 
         # Volatility
-        self.atr = algorithm.atr(symbol, 14, MovingAverageType.SIMPLE, Resolution.DAILY)
+        self.atr = algorithm.ATR(symbol, 14, MovingAverageType.SIMPLE, Resolution.Daily)
 
         # Previous values for crossover
         self.prev_fast = 0
@@ -266,5 +266,5 @@ class SymbolData:
 
     @property
     def is_ready(self):
-        return (self.fast_ema.is_ready and self.slow_ema.is_ready and
-                self.trend_sma.is_ready and self.adx.is_ready and self.atr.is_ready)
+        return (self.fast_ema.IsReady and self.slow_ema.IsReady and
+                self.trend_sma.IsReady and self.adx.IsReady and self.atr.IsReady)

@@ -34,35 +34,35 @@ class ReversalLongStrategy(QCAlgorithm):
         self.run_lookback = 20  # Days to measure run
 
         # Universe
-        self.UniverseSettings.resolution = Resolution.DAILY
-        self.AddUniverse(self.coarse_selection)
+        self.UniverseSettings.Resolution = Resolution.Daily
+        self.AddUniverse(self.CoarseSelection)
 
         # Tracking
         self.reversal_candidates = {}
         self.positions = {}
 
         # Schedule
-        self.Schedule.on(
-            self.DateRules.every_day(),
-            self.TimeRules.before_market_close("SPY", 60),
+        self.Schedule.On(
+            self.DateRules.EveryDay(),
+            self.TimeRules.BeforeMarketClose("SPY", 60),
             self.scan_for_reversals
         )
 
-        self.Schedule.on(
-            self.DateRules.every_day(),
-            self.TimeRules.after_market_open("SPY", 30),
+        self.Schedule.On(
+            self.DateRules.EveryDay(),
+            self.TimeRules.AfterMarketOpen("SPY", 30),
             self.check_morning_entries
         )
 
-    def coarse_selection(self, coarse):
+    def CoarseSelection(self, coarse):
         """Select liquid stocks."""
         selected = [x for x in coarse
-                   if x.has_fundamental_data
-                   and x.price > 2 and x.price < 100
-                   and x.dollar_volume > 2000000]
+                   if x.HasFundamentalData
+                   and x.Price > 2 and x.Price < 100
+                   and x.DollarVolume > 2000000]
 
-        return [x.symbol for x in sorted(selected,
-                key=lambda x: x.dollar_volume, reverse=True)[:150]]
+        return [x.Symbol for x in sorted(selected,
+                key=lambda x: x.DollarVolume, reverse=True)[:150]]
 
     def scan_for_reversals(self):
         """Scan for 300%+ runners with first red day."""
@@ -71,15 +71,15 @@ class ReversalLongStrategy(QCAlgorithm):
 
         self.reversal_candidates.clear()
 
-        for symbol in self.ActiveSecurities.keys:
-            if self.Portfolio[symbol].invested:
+        for symbol in self.ActiveSecurities.Keys:
+            if self.Portfolio[symbol].Invested:
                 continue
 
             self.evaluate_reversal_setup(symbol)
 
     def evaluate_reversal_setup(self, symbol):
         """Check if stock qualifies for reversal play."""
-        history = self.History(symbol, self.run_lookback + 5, Resolution.DAILY)
+        history = self.History(symbol, self.run_lookback + 5, Resolution.Daily)
         if history.empty or len(history) < self.run_lookback:
             return
 
@@ -135,7 +135,7 @@ class ReversalLongStrategy(QCAlgorithm):
             return
 
         for symbol, setup in list(self.reversal_candidates.items()):
-            if self.Portfolio[symbol].invested:
+            if self.Portfolio[symbol].Invested:
                 continue
 
             self.check_entry(symbol, setup)
@@ -143,7 +143,7 @@ class ReversalLongStrategy(QCAlgorithm):
     def check_entry(self, symbol, setup):
         """Check for entry on morning high break."""
         # Get today's morning high (first 30-60 min)
-        history = self.History(symbol, 60, Resolution.MINUTE)
+        history = self.History(symbol, 60, Resolution.Minute)
         if history.empty:
             return
 
@@ -168,11 +168,11 @@ class ReversalLongStrategy(QCAlgorithm):
             return
 
         # Position sizing
-        risk_amount = self.Portfolio.total_portfolio_value * 0.02
+        risk_amount = self.Portfolio.TotalPortfolioValue * 0.02
         shares = int(risk_amount / stop_distance)
 
         # Cap position
-        max_shares = int(self.Portfolio.total_portfolio_value * 0.05 / price)
+        max_shares = int(self.Portfolio.TotalPortfolioValue * 0.05 / price)
         shares = min(shares, max_shares)
 
         if shares <= 0:
@@ -193,7 +193,7 @@ class ReversalLongStrategy(QCAlgorithm):
     def OnData(self, data):
         """Monitor positions."""
         for symbol in list(self.positions.keys()):
-            if not self.Portfolio[symbol].invested:
+            if not self.Portfolio[symbol].Invested:
                 self.cleanup(symbol)
                 continue
 

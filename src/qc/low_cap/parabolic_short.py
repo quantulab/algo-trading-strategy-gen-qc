@@ -50,7 +50,7 @@ class LowCapParabolicShortStrategy(QCAlgorithm):
         self.position_risk_pct = 0.02      # 2% risk per trade
 
         # Track securities
-        self.symbol_data = {}
+        self.Symbol_data = {}
         self.active_positions = {}
 
         # Trading window (avoid first 30 minutes)
@@ -84,13 +84,13 @@ class LowCapParabolicShortStrategy(QCAlgorithm):
         """Handle universe changes"""
         for security in changes.RemovedSecurities:
             symbol = security.Symbol
-            if symbol in self.symbol_data:
-                del self.symbol_data[symbol]
+            if symbol in self.Symbol_data:
+                del self.Symbol_data[symbol]
 
         for security in changes.AddedSecurities:
             symbol = security.Symbol
-            if symbol not in self.symbol_data and symbol != self.benchmark:
-                self.symbol_data[symbol] = ParabolicSymbolData(self, symbol, self.benchmark)
+            if symbol not in self.Symbol_data and symbol != self.benchmark:
+                self.Symbol_data[symbol] = ParabolicSymbolData(self, symbol, self.benchmark)
 
     def OnData(self, data):
         """Process market data"""
@@ -116,7 +116,7 @@ class LowCapParabolicShortStrategy(QCAlgorithm):
         if len(self.active_positions) >= self.max_positions:
             return
 
-        for symbol, symbol_data in self.symbol_data.items():
+        for symbol, symbol_data in self.Symbol_data.items():
             if not symbol_data.IsReady:
                 continue
 
@@ -254,8 +254,8 @@ class LowCapParabolicShortStrategy(QCAlgorithm):
 
             # Trail stop below prior candle highs for remainder
             if position['shares'] < position['initial_shares']:
-                if symbol in self.symbol_data:
-                    symbol_data = self.symbol_data[symbol]
+                if symbol in self.Symbol_data:
+                    symbol_data = self.Symbol_data[symbol]
                     new_stop = symbol_data.GetTrailingStop()
                     if new_stop and new_stop < position['stop_price']:
                         position['stop_price'] = new_stop
@@ -282,7 +282,7 @@ class ParabolicSymbolData:
 
     def __init__(self, algorithm, symbol, benchmark):
         self.algorithm = algorithm
-        self.symbol = symbol
+        self.Symbol = symbol
         self.benchmark = benchmark
 
         # Daily data

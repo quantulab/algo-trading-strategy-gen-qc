@@ -33,7 +33,7 @@ class LSTMPricePredictionStrategy(QCAlgorithm):
         self.SetCash(100000)
 
         # Add liquid symbols for trading
-        self.symbols = [
+        self.Symbols = [
             self.AddEquity("SPY", Resolution.Daily).Symbol,
             self.AddEquity("QQQ", Resolution.Daily).Symbol,
             self.AddEquity("IWM", Resolution.Daily).Symbol,
@@ -51,7 +51,7 @@ class LSTMPricePredictionStrategy(QCAlgorithm):
         self.max_daily_trades = 3
 
         # Track data and positions
-        self.symbol_data = {}
+        self.Symbol_data = {}
         self.active_positions = {}
         self.daily_trades = 0
 
@@ -59,8 +59,8 @@ class LSTMPricePredictionStrategy(QCAlgorithm):
         self.SetWarmUp(timedelta(days=100))
 
         # Initialize symbol data
-        for symbol in self.symbols:
-            self.symbol_data[symbol] = LSTMSymbolData(self, symbol)
+        for symbol in self.Symbols:
+            self.Symbol_data[symbol] = LSTMSymbolData(self, symbol)
 
         # Schedule daily prediction
         self.Schedule.On(
@@ -85,14 +85,14 @@ class LSTMPricePredictionStrategy(QCAlgorithm):
         if self.IsWarmingUp:
             return
 
-        for symbol in self.symbols:
+        for symbol in self.Symbols:
             if symbol in self.active_positions:
                 continue
 
             if self.daily_trades >= self.max_daily_trades:
                 break
 
-            symbol_data = self.symbol_data[symbol]
+            symbol_data = self.Symbol_data[symbol]
             if not symbol_data.IsReady:
                 continue
 
@@ -147,7 +147,7 @@ class LSTMPricePredictionStrategy(QCAlgorithm):
             return
 
         # Update symbol data
-        for symbol, symbol_data in self.symbol_data.items():
+        for symbol, symbol_data in self.Symbol_data.items():
             if data.ContainsKey(symbol):
                 bar = data[symbol]
                 symbol_data.Update(bar)
@@ -187,8 +187,8 @@ class LSTMPricePredictionStrategy(QCAlgorithm):
                     positions_to_close.append((symbol, "Loss barrier (short)"))
 
             # Check for prediction reversal
-            if symbol in self.symbol_data:
-                symbol_data = self.symbol_data[symbol]
+            if symbol in self.Symbol_data:
+                symbol_data = self.Symbol_data[symbol]
                 if symbol_data.IsReady:
                     new_prediction, confidence = symbol_data.GetPrediction()
                     if new_prediction != 0 and new_prediction != direction and confidence > 0.55:
@@ -220,7 +220,7 @@ class LSTMSymbolData:
 
     def __init__(self, algorithm, symbol):
         self.algorithm = algorithm
-        self.symbol = symbol
+        self.Symbol = symbol
 
         # Feature storage (simulating LSTM sequence input)
         self.sequence_length = 60

@@ -35,29 +35,29 @@ class BounceShortStrategy(QCAlgorithm):
 
         # Universe - stocks in downtrends
         self.tickers = ["SPY", "QQQ", "IWM", "AAPL", "MSFT", "NVDA", "AMD", "TSLA"]
-        self.symbol_data = {}
+        self.Symbol_data = {}
 
         for ticker in self.tickers:
-            security = self.AddEquity(ticker, Resolution.MINUTE)
-            self.symbol_data[security.symbol] = SymbolData(self, security.symbol)
+            security = self.AddEquity(ticker, Resolution.Minute)
+            self.Symbol_data[security.Symbol] = SymbolData(self, security.Symbol)
 
         # Warmup
-        self.SetWarmUp(60, Resolution.DAILY)
+        self.SetWarmUp(60, Resolution.Daily)
 
         # Tracking
         self.resistance_levels = {}
         self.positions = {}
 
         # Schedule
-        self.Schedule.on(
-            self.DateRules.every_day(),
-            self.TimeRules.after_market_open("SPY", 30),
+        self.Schedule.On(
+            self.DateRules.EveryDay(),
+            self.TimeRules.AfterMarketOpen("SPY", 30),
             self.identify_resistance
         )
 
-        self.Schedule.on(
-            self.DateRules.every_day(),
-            self.TimeRules.every(timedelta(minutes=15)),
+        self.Schedule.On(
+            self.DateRules.EveryDay(),
+            self.TimeRules.Every(timedelta(minutes=15)),
             self.check_bounce_setups
         )
 
@@ -66,8 +66,8 @@ class BounceShortStrategy(QCAlgorithm):
         if self.IsWarmingUp:
             return
 
-        for symbol, data in self.symbol_data.items():
-            history = self.History(symbol, 60, Resolution.DAILY)
+        for symbol, data in self.Symbol_data.items():
+            history = self.History(symbol, 60, Resolution.Daily)
             if history.empty or len(history) < 20:
                 continue
 
@@ -106,8 +106,8 @@ class BounceShortStrategy(QCAlgorithm):
         if self.IsWarmingUp:
             return
 
-        for symbol in self.symbol_data.keys():
-            if self.Portfolio[symbol].invested:
+        for symbol in self.Symbol_data.keys():
+            if self.Portfolio[symbol].Invested:
                 self.check_exit(symbol)
                 continue
 
@@ -123,7 +123,7 @@ class BounceShortStrategy(QCAlgorithm):
             return
 
         price = self.Securities[symbol].price
-        data = self.symbol_data[symbol]
+        data = self.Symbol_data[symbol]
 
         if not data.is_ready:
             return
@@ -149,7 +149,7 @@ class BounceShortStrategy(QCAlgorithm):
 
     def has_rejection_signal(self, symbol, resistance):
         """Check for rejection candle at resistance."""
-        history = self.History(symbol, 3, Resolution.MINUTE)
+        history = self.History(symbol, 3, Resolution.Minute)
         if history.empty:
             return False
 
@@ -168,7 +168,7 @@ class BounceShortStrategy(QCAlgorithm):
 
     def get_recent_high(self, symbol, minutes):
         """Get recent high."""
-        history = self.History(symbol, minutes, Resolution.MINUTE)
+        history = self.History(symbol, minutes, Resolution.Minute)
         if history.empty:
             return 0
         return history['high'].max()
@@ -185,11 +185,11 @@ class BounceShortStrategy(QCAlgorithm):
             return
 
         # Position sizing
-        risk_amount = self.Portfolio.total_portfolio_value * 0.02
+        risk_amount = self.Portfolio.TotalPortfolioValue * 0.02
         shares = int(risk_amount / stop_distance)
 
         # Cap position
-        max_shares = int(self.Portfolio.total_portfolio_value * 0.05 / price)
+        max_shares = int(self.Portfolio.TotalPortfolioValue * 0.05 / price)
         shares = min(shares, max_shares)
 
         if shares <= 0:
@@ -256,10 +256,10 @@ class SymbolData:
     """Per-symbol indicators."""
 
     def __init__(self, algorithm, symbol):
-        self.symbol = symbol
-        self.vwap = algorithm.vwap(symbol, Resolution.MINUTE)
-        self.sma20 = algorithm.sma(symbol, 20, Resolution.HOUR)
+        self.Symbol = symbol
+        self.vwap = algorithm.VWAP(symbol)
+        self.sma20 = algorithm.SMA(symbol, 20, Resolution.Hour)
 
     @property
     def is_ready(self):
-        return self.vwap.is_ready
+        return self.vwap.IsReady

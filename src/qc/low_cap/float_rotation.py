@@ -47,7 +47,7 @@ class LowCapFloatRotationStrategy(QCAlgorithm):
         self.max_loss_pct = 0.10             # 10% hard stop
 
         # Track securities
-        self.symbol_data = {}
+        self.Symbol_data = {}
         self.active_positions = {}
         self.float_data = {}  # Store float shares from fundamentals
 
@@ -99,16 +99,16 @@ class LowCapFloatRotationStrategy(QCAlgorithm):
         """Handle universe changes"""
         for security in changes.RemovedSecurities:
             symbol = security.Symbol
-            if symbol in self.symbol_data:
-                del self.symbol_data[symbol]
+            if symbol in self.Symbol_data:
+                del self.Symbol_data[symbol]
             if symbol in self.float_data:
                 del self.float_data[symbol]
 
         for security in changes.AddedSecurities:
             symbol = security.Symbol
-            if symbol not in self.symbol_data:
+            if symbol not in self.Symbol_data:
                 float_shares = self.float_data.get(symbol, 10000000)
-                self.symbol_data[symbol] = FloatRotationSymbolData(
+                self.Symbol_data[symbol] = FloatRotationSymbolData(
                     self, symbol, float_shares
                 )
 
@@ -136,7 +136,7 @@ class LowCapFloatRotationStrategy(QCAlgorithm):
         if len(self.active_positions) >= self.max_positions:
             return
 
-        for symbol, symbol_data in self.symbol_data.items():
+        for symbol, symbol_data in self.Symbol_data.items():
             if not symbol_data.IsReady:
                 continue
 
@@ -269,8 +269,8 @@ class LowCapFloatRotationStrategy(QCAlgorithm):
                 continue
 
             # Check VWAP break
-            if symbol in self.symbol_data:
-                symbol_data = self.symbol_data[symbol]
+            if symbol in self.Symbol_data:
+                symbol_data = self.Symbol_data[symbol]
                 if not symbol_data.IsAboveVWAP(current_price):
                     positions_to_close.append((symbol, "VWAP break"))
                     continue
@@ -322,7 +322,7 @@ class FloatRotationSymbolData:
 
     def __init__(self, algorithm, symbol, float_shares):
         self.algorithm = algorithm
-        self.symbol = symbol
+        self.Symbol = symbol
         self.float_shares = float_shares
 
         # Daily volume history
